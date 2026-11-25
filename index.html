@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>Hazem Mohammad Salah · NLP / GenAI Engineer</title>
-  <meta name="description" content="Hazem Mohammad Salah, NLP / GenAI Engineer specialized in Arabic RAG systems. Builder of Efteely, a production Arabic fatwa RAG assistant over 50,000+ records.">
-  <meta name="author" content="Hazem Mohammad Salah">
+  <title>Hazem Mohamed Salah · NLP / GenAI Engineer</title>
+  <meta name="description" content="Hazem Mohamed Salah, NLP / GenAI Engineer specialized in Arabic RAG systems. Builder of Efteely, a production Arabic fatwa RAG assistant over 50,000+ records.">
+  <meta name="author" content="Hazem Mohamed Salah">
   <meta name="keywords" content="Hazem Salah, NLP Engineer, GenAI, Arabic NLP, RAG, LangChain, Data Science, Portfolio">
   <link rel="canonical" href="https://h-salah1117.github.io/">
   <meta name="theme-color" content="#0f766e">
@@ -14,12 +14,12 @@
   <!-- Open Graph / social previews -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://h-salah1117.github.io/">
-  <meta property="og:title" content="Hazem Mohammad Salah · NLP / GenAI Engineer">
+  <meta property="og:title" content="Hazem Mohamed Salah · NLP / GenAI Engineer">
   <meta property="og:description" content="NLP / GenAI Engineer specialized in Arabic RAG systems. Built and deployed a production Arabic RAG chatbot over 50K+ fatwas.">
   <meta property="og:image" content="https://h-salah1117.github.io/images/Hazem.jpg">
-  <meta property="og:image:alt" content="Portrait of Hazem Mohammad Salah">
+  <meta property="og:image:alt" content="Portrait of Hazem Mohamed Salah">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Hazem Mohammad Salah · NLP / GenAI Engineer">
+  <meta name="twitter:title" content="Hazem Mohamed Salah · NLP / GenAI Engineer">
   <meta name="twitter:description" content="NLP / GenAI Engineer specialized in Arabic RAG systems.">
   <meta name="twitter:image" content="https://h-salah1117.github.io/images/Hazem.jpg">
 
@@ -82,7 +82,7 @@
     <section class="hero container" id="top" aria-labelledby="hero-name">
       <div class="hero-text">
         <p class="eyebrow">Hi, I'm</p>
-        <h1 id="hero-name" class="hero-name">Hazem Mohammad Salah</h1>
+        <h1 id="hero-name" class="hero-name">Hazem Mohamed Salah</h1>
         <p class="hero-title">NLP / GenAI Engineer</p>
         <p class="hero-subtitle">Specialized in <span class="hl">Building RAG & Agentic AI systems, with a focus on Arabic NLP</span></p>
 
@@ -105,7 +105,7 @@
       <div class="hero-visual">
         <div class="hero-photo">
           <!-- Hero photo: not lazy-loaded on purpose (it is above the fold) -->
-          <img src="images/Hazem.jpg" alt="Portrait of Hazem Mohammad Salah" width="460" height="603" fetchpriority="high">
+          <img src="images/Hazem.jpg" alt="Portrait of Hazem Mohamed Salah" width="460" height="603" fetchpriority="high">
         </div>
 
         <!-- Signature animation: a looping RAG flow. Driven by js/main.js (section "RAG demo"). -->
@@ -160,7 +160,7 @@
       <h2 class="section-title reveal" id="about-title"><span class="num">01</span> About</h2>
       <div class="about reveal">
         <p>I'm an <strong>AI Engineer &amp; Data Scientist</strong> focused on Generative AI and Arabic NLP.</p>
-        <p>I built and deployed a <strong>production Arabic RAG chatbot</strong> over 50K+ fatwa records, from scraping the data to serving it live.</p>
+        <p>I built and deployed a <strong>production Arabic RAG chatbot</strong> over 50K+ fatwa records with cited answers, and a <strong>tested WhatsApp ordering bot</strong> (163 automated tests, 98% intent accuracy on a labeled set).</p>
         <p>Data Science student at Minya National University (graduating 2027), <strong>open to junior AI / NLP / GenAI / Data Science roles</strong>.</p>
       </div>
     </section>
@@ -231,14 +231,13 @@
                 <p class="step-label">Stage 3 · v2 Online <span class="badge badge-live">Production</span></p>
                 <h4>Live on Hugging Face Spaces</h4>
                 <ul class="bullets">
-                  <li>ChromaDB retrieval with multilingual-e5 embeddings</li>
-                  <li>LangChain chain with Llama 3.3 70B (Groq)</li>
-                  <li>Answers grounded only in retrieved fatwas, with source links to the originals</li>
-                  <li>Conversation-aware retrieval (last 6 turns)</li>
-                  <li>LLM-based intent detection: chitchat vs. religious questions</li>
+                  <li>Chunked ChromaDB index with BGE-M3 embeddings, a distance threshold and per-document grouping</li>
+                  <li>Answers from gpt-oss-120b (Groq) with inline [n] citations, and an explicit "not found" instead of guessing</li>
+                  <li>Router model (Llama 3.1 8B) separates small talk from questions and rewrites follow-ups into standalone queries (last 6 turns)</li>
+                  <li>LangSmith tracing; GitHub Actions auto-deploys every push to the Space</li>
                 </ul>
                 <ul class="tags" aria-label="Technologies">
-                  <li>LangChain</li><li>ChromaDB</li><li>multilingual-e5</li><li>Llama 3.3</li><li>Groq</li>
+                  <li>LangChain</li><li>ChromaDB</li><li>BGE-M3</li><li>gpt-oss-120b</li><li>Groq</li><li>LangSmith</li><li>GitHub Actions</li>
                 </ul>
                 <div class="links">
                   <div class="live-wrap">
@@ -266,6 +265,29 @@
           inside that card (it covers the art automatically).
       -->
       <div class="grid">
+
+        <!-- Lamsa: WhatsApp ordering bot -->
+        <article class="card reveal">
+          <div class="card-media card-art card-art--nlp">
+            <svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M32 8a22 22 0 0 0-19 33l-3 11 11-3A22 22 0 1 0 32 8z"/>
+              <path d="M22 26h20M22 34h14"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <h3>Lamsa <span class="sub">WhatsApp Customer-Service &amp; Ordering Bot</span></h3>
+            <p>Answers a clothing store's customers in Egyptian Arabic about products, stock and policies, builds the order and notifies the seller. Design rule: <strong>"the model understands, the code decides"</strong>. The LLM parses each message into a strict JSON schema with catalog enums; prices and stock always come from store data.</p>
+            <ul class="bullets">
+              <li>98% intent accuracy (49/50) and 96% field accuracy on 50 labeled Egyptian Arabic messages</li>
+              <li>3.1 s median reply time, $0.84 per 1,000 messages</li>
+              <li>WhatsApp Cloud API webhook with signature verification, duplicate filtering and retries; Groq &rarr; Gemini fallback</li>
+              <li>163 pytest tests in GitHub Actions CI; Dockerfile</li>
+            </ul>
+            <ul class="tags" aria-label="Technologies">
+              <li>FastAPI</li><li>Pydantic</li><li>Groq</li><li>Gemini</li><li>WhatsApp Cloud API</li><li>pytest</li><li>Docker</li>
+            </ul>
+          </div>
+        </article>
 
         <!-- AI Customer Support Copilot -->
         <article class="card reveal">
@@ -384,19 +406,25 @@
         <div class="skill-group reveal">
           <h3>GenAI &amp; Agents</h3>
           <ul class="chips">
-            <li>RAG</li><li>LangChain</li><li>LCEL</li><li>ReAct Agents</li><li>Tool Calling</li><li>Structured Output (Pydantic)</li><li>Prompt Engineering</li><li>Llama 3.3 (Groq)</li><li>NVIDIA NIM</li><li>Gemma (Ollama)</li>
+            <li>RAG</li><li>LangChain</li><li>LCEL</li><li>ReAct Agents</li><li>Tool Calling</li><li>Structured Output (Pydantic)</li><li>Prompt Engineering</li><li>LLM Fallback</li><li>Groq (gpt-oss-120b, Llama)</li><li>Google Gemini</li><li>NVIDIA NIM</li><li>Gemma (Ollama)</li>
           </ul>
         </div>
         <div class="skill-group reveal">
           <h3>NLP</h3>
           <ul class="chips">
-            <li>Embeddings (Multilingual E5, CAMeL-Lab BERT, BGE-M3)</li><li>Semantic Search</li><li>Intent Routing</li><li>spaCy</li><li>NLTK</li><li>NER</li><li>Text Classification</li><li>Sentiment Analysis</li>
+<li>Embeddings (Multilingual E5, CAMeL-Lab BERT, BGE-M3)</li><li>Query Rewriting</li><li>Semantic Search</li><li>Intent Routing</li><li>spaCy</li><li>NLTK</li><li>NER</li><li>Text Classification</li><li>Sentiment Analysis</li>
+          </ul>
+        </div>
+        <div class="skill-group reveal">
+          <h3>Evaluation &amp; Observability</h3>
+          <ul class="chips">
+            <li>Labeled eval sets</li><li>Accuracy / latency / cost metrics</li><li>LangSmith</li><li>pytest</li>
           </ul>
         </div>
         <div class="skill-group reveal">
           <h3>Vector DBs &amp; Backend</h3>
           <ul class="chips">
-            <li>ChromaDB</li><li>FastAPI</li><li>REST APIs</li><li>Docker</li><li>Streamlit</li><li>Git</li>
+            <li>ChromaDB</li><li>FastAPI</li><li>Pydantic</li><li>REST APIs</li><li>Webhooks</li><li>WhatsApp Cloud API</li><li>Docker</li><li>Streamlit</li><li>Git</li><li>GitHub Actions CI</li>
           </ul>
         </div>
         <div class="skill-group reveal">
@@ -414,7 +442,7 @@
         <div class="skill-group skill-group--learning reveal">
           <h3>Currently learning</h3>
           <ul class="chips">
-            <li>Agentic AI systems</li><li>LLM/RAG evaluation (Ragas, DeepEval)</li>
+            <li>Agentic AI systems</li><li>RAG evaluation (Ragas)</li><li>LoRA fine-tuning</li>
           </ul>
         </div>
       </div>
@@ -499,7 +527,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>© <span id="year">2026</span> Hazem Mohammad Salah · Built with plain HTML, CSS &amp; JS.</p>
+      <p>© <span id="year">2026</span> Hazem Mohamed Salah · Built with plain HTML, CSS &amp; JS.</p>
     </div>
   </footer>
 </body>
