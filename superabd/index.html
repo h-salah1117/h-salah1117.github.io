@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Superabd</title>
+<meta name="claude:search" content="Superabd: a mobile study app for pharmacy students learning over-the-counter (OTC) practice, with a searchable Egyptian drug database (typo-tolerant search by brand or active ingredient). About 290 conditions plus counter cases, Egyptian brand maps, chronic-disease and general-disease chapters, pregnancy guide, fridge-drug list, red-flag cases and a paediatric dose calculator, follow textbook body-system chapters, each with English explanation, causes, symptoms, an Egyptian Arabic summary, counselling questions, red flags, illustrations of the cause and skin pattern, and OTC drug cards with mechanisms and Egyptian market prices. Includes quiz games, spaced-repetition flashcards and a daily XP streak.">
+<meta name="theme-color" content="#0a3b35">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Superabd">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef4f1,#06120f);--card:light-dark(#ffffff,#0e1f1b);--card2:light-dark(#f6faf8,#13282300);--ink:light-dark(#0c1f1b,#e6f2ee);--mute:light-dark(#5a6f6a,#93ada6);--line:light-dark(#dbe6e1,#1f3a34);--brand:#0a3b35;--brand2:#0f5a50;--mint:#2fd4a0;--coral:#ff6a4d;--soft:light-dark(#e2f3ec,#123029);--ok:#16a06a;--bad:#e0442c;--ease:cubic-bezier(.2,.8,.2,1);--r:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Cairo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.12;margin:0;font-weight:900}button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+.en{direction:ltr;text-align:left;unicode-bidi:isolate}.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(var(--rot,0deg))}50%{transform:translateY(-10px) rotate(var(--rot,0deg))}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08) rotate(3deg)}}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(720deg);opacity:0}}
+@keyframes rise{to{transform:translateY(-60px);opacity:0}}
+.view>*{animation:in .45s var(--ease) both;animation-delay:calc(var(--i,0)*45ms)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--brand);color:#fff;position:relative;overflow:hidden;padding:max(14px,env(safe-area-inset-top)) 0 18px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;letter-spacing:.2px}
+.logo svg{width:38px;height:38px}
+.hud{display:flex;gap:8px}
+.chipx{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+.flame{display:inline-block;animation:flick 1.6s ease-in-out infinite}
+.caps{position:absolute;inset:0;pointer-events:none}
+.caps i{position:absolute;width:46px;height:18px;border-radius:99px;background:linear-gradient(90deg,var(--mint) 50%,rgba(255,255,255,.85) 50%);opacity:.16;animation:float 6s ease-in-out infinite}
+</style>
+<header class="top">
+ <div class="caps"><i style="top:18%;left:8%;--rot:-25deg"></i><i style="top:58%;left:38%;--rot:30deg;animation-delay:-2s"></i><i style="top:12%;left:66%;--rot:12deg;animation-delay:-4s"></i></div>
+ <div class="wrap">
+  <div class="logo"><svg viewBox="0 0 512 512"><path d="M352 164 C352 106 160 106 160 186 C160 246 216 260 256 266" fill="none" stroke="#5ef2c2" stroke-width="64" stroke-linecap="round"/><path d="M256 266 C296 272 352 286 352 346 C352 426 160 416 160 358" fill="none" stroke="#ff6a4d" stroke-width="64" stroke-linecap="round"/><path d="M256 266 C296 272 352 286 352 346" fill="none" stroke="#ff6a4d" stroke-width="64" stroke-linecap="round"/><path d="M352 164 C352 106 160 106 160 186 C160 246 216 260 256 266" fill="none" stroke="#5ef2c2" stroke-width="64" stroke-linecap="round"/><g transform="translate(410 96)"><rect x="-14" y="-40" width="28" height="80" rx="12" fill="#fff"/><rect x="-40" y="-14" width="80" height="28" rx="12" fill="#fff"/></g></svg>Superabd</div>
+  <div class="hud"><span class="chipx" id="hxp">0 XP</span><span class="chipx"><span class="flame">🔥</span><b id="hst">0</b></span></div>
+ </div>
+</header>
+
+<style>
+main{padding-top:18px;min-height:70vh}
+.hero{background:var(--brand2);color:#fff;border-radius:26px;padding:20px;position:relative;overflow:hidden}
+.hero h1{font-size:30px}.hero p{margin:6px 0 0;opacity:.85}
+.ring{width:96px;height:96px;flex:none;position:relative}
+.ring svg{transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:10}
+.ring .bg{stroke:rgba(255,255,255,.15)}.ring .fg{stroke:var(--mint);stroke-linecap:round;transition:stroke-dashoffset 1s var(--ease)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;line-height:1.1;text-align:center}
+.ring b small{display:block;font-size:11px;font-weight:600;opacity:.8}
+.hrow{display:flex;gap:16px;align-items:center;justify-content:space-between}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;margin-top:16px;direction:ltr}
+.days div{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.12);display:grid;place-items:center;font-size:10px;font-weight:700}
+.days .on{background:var(--mint);color:var(--brand)}.days .td{outline:2px solid var(--coral);outline-offset:1px}
+.alert{margin-top:14px;background:var(--coral);color:#fff;border-radius:14px;padding:10px 14px;font-weight:600;font-size:14px}
+.h2{font-size:22px;margin:26px 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.h2 small{font-size:13px;color:var(--mute);font-weight:600}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sec{border:0;border-radius:var(--r);padding:14px;text-align:start;color:#fff;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s}
+.sec:active{transform:scale(.96)}.sec:hover{box-shadow:0 10px 26px -12px rgba(0,0,0,.5)}
+.sec svg{width:54px;height:54px}.sec b{font-size:16px;line-height:1.25}.sec small{opacity:.8;font-size:12px;display:block}
+.sec::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1);inset-inline-end:-40px;top:-40px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qk{border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:16px;text-align:start;transition:transform .2s var(--ease)}
+.qk:active{transform:scale(.97)}.qk b{display:block;font-size:16px}.qk small{color:var(--mute)}
+.qk .n{font-size:28px;font-weight:900;color:var(--coral)}
+</style>
+<main class="wrap view" id="app"></main>
+
+<style>
+.back{border:0;background:var(--card);border-radius:99px;padding:8px 16px;font-weight:700;margin-bottom:12px;min-height:44px;box-shadow:0 1px 0 var(--line)}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{width:100%;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:start;min-height:64px;transition:transform .2s var(--ease),border-color .2s}
+.row:active{transform:scale(.98)}.row:hover{border-color:var(--mint)}
+.row .ic{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center}
+.row .ic svg{width:34px;height:34px}
+.row span.t{flex:1}.row b{display:block;line-height:1.3}.row small{color:var(--mute);font-size:13px}
+.row .go{opacity:.4;font-size:20px}
+.ref{font-size:11px;background:var(--coral);color:#fff;border-radius:99px;padding:2px 8px;margin-inline-start:6px;font-weight:700;vertical-align:middle}
+.search{width:100%;font:inherit;font-size:16px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px}
+.filt{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.filt button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px;min-height:40px;transition:background .2s,color .2s}
+.filt button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cnt{color:var(--mute);font-size:13px;margin:0 4px 10px}
+</style>
+
+<style>
+.ch{border-radius:26px;color:#fff;padding:18px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;overflow:hidden;position:relative}
+.ch h1{font-size:26px}.ch .ar{opacity:.9;font-weight:700;margin-top:4px}
+.ch .art{width:118px;height:118px;background:rgba(255,255,255,.14);border-radius:24px;display:grid;place-items:center}
+.ch .art svg{width:100px;height:100px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tags span{background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin:14px 0;position:relative}
+.tabs button{border:0;background:none;padding:10px 4px;font-weight:700;border-radius:12px;position:relative;z-index:1;min-height:44px;transition:color .3s}
+.tabs button.on{color:#fff}
+.tabs .ind{position:absolute;top:4px;bottom:4px;width:calc((100% - 8px)/3);border-radius:12px;background:var(--brand2);transition:inset-inline-start .4s var(--ease);inset-inline-start:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0}
+.card h3{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card h3 i{width:8px;height:8px;border-radius:50%;background:var(--mint);display:inline-block}
+.eg{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:10px}
+.eg::before{content:"بالمصري";display:block;font-weight:900;font-size:12px;color:var(--coral)}
+ul.b{margin:0;padding-inline-start:20px}ul.b li{margin:5px 0}
+.rf{border-color:color-mix(in srgb,var(--coral) 45%,var(--line))}.rf li::marker{color:var(--coral)}
+.sx{display:flex;flex-wrap:wrap;gap:8px}.sx span{background:var(--soft);border-radius:12px;padding:6px 10px;font-size:14px}
+.bubble{background:var(--soft);border-radius:18px 18px 18px 4px;padding:12px 14px;margin:8px 0;font-weight:600}
+.btn{border:0;background:var(--brand2);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;min-height:48px;transition:transform .15s var(--ease)}
+.btn:active{transform:scale(.96)}.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute)}
+.pack{height:150px;border-radius:22px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:16px;color:#fff;perspective:600px}
+.pack .bx{position:absolute;inset:18px 30px 18px auto;width:44%;border-radius:12px;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.75));transform:rotateY(-18deg) rotateX(6deg);box-shadow:-14px 16px 30px -10px rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:center;padding:10px;color:var(--brand);direction:ltr;text-align:left}
+.pack .bx b{font-size:17px;line-height:1.1}.pack .bx small{font-size:10px;opacity:.7}.pack .bx i{height:6px;border-radius:9px;margin-top:8px;display:block}
+.pack h1{font-size:26px;position:relative;max-width:50%}
+.photo{width:100%;max-height:280px;object-fit:contain;border-radius:22px;background:#fff;animation:pop .5s var(--ease)}
+.upl{display:block;text-align:center;border:2px dashed var(--line);border-radius:16px;padding:12px;margin-top:10px;font-weight:700;color:var(--brand2);cursor:pointer}
+:root[data-theme=dark] .upl{color:var(--mint)}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .upl{color:var(--mint)}}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv dt{color:var(--mute);font-weight:600}.kv dd{margin:0}
+.alts div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.alts div:last-child{border:0}.alts b{white-space:nowrap;color:var(--brand2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;min-height:40px}
+</style>
+
+<style>
+.gm{border-radius:var(--r);padding:18px;color:#fff;border:0;text-align:start;display:flex;gap:14px;align-items:center;width:100%;margin-bottom:12px;transition:transform .2s var(--ease)}
+.gm:active{transform:scale(.97)}.gm svg{width:56px;height:56px;flex:none}.gm b{font-size:18px;display:block}.gm small{opacity:.85}
+.opt{display:block;width:100%;text-align:start;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;min-height:54px;transition:transform .15s var(--ease),border-color .2s,background .2s}
+.opt:active{transform:scale(.98)}.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card));animation:pop .4s var(--ease)}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card));animation:shake .4s}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match button{width:100%;margin-bottom:8px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:8px;transition:all .25s var(--ease)}
+.match button.sel{border-color:var(--coral);transform:scale(1.03)}.match button.done{opacity:.3;border-color:var(--ok);transform:scale(.95)}.match button.no{animation:shake .4s}
+.fcw{perspective:1200px;margin:12px 0}
+.fc{position:relative;height:300px;transform-style:preserve-3d;transition:transform .7s var(--ease)}
+.fc.flip{transform:rotateY(180deg)}
+.fc>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:26px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:10px}
+.fc .f{background:var(--brand2);color:#fff}.fc .bk{background:var(--card);border:1px solid var(--line);transform:rotateY(180deg)}
+.fc .big{font-size:28px;font-weight:900}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 14px}.prog i{display:block;height:100%;background:var(--mint);transition:width .6s var(--ease)}
+</style>
+
+<style>
+nav.nav{position:fixed;inset:auto 0 0 0;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.nav button{border:0;background:none;color:var(--mute);padding:8px 2px 10px;font-size:12px;font-weight:700;min-height:62px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;transition:color .25s}
+nav.nav button::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--mint);transform:scaleX(0);transition:transform .35s var(--ease)}
+nav.nav button.on{color:var(--ink)}nav.nav button.on::before{transform:scaleX(1)}
+nav.nav svg{width:24px;height:24px;transition:transform .35s var(--ease)}nav.nav button.on svg{transform:translateY(-2px) scale(1.1)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;transition:all .35s var(--ease);pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.cf{position:fixed;top:-10px;width:10px;height:14px;border-radius:3px;z-index:10;pointer-events:none;animation:fall 1.6s cubic-bezier(.3,.6,.4,1) forwards}
+.xpf{position:fixed;font-weight:900;color:var(--mint);font-size:22px;z-index:10;pointer-events:none;animation:rise 1s var(--ease) forwards}
+</style>
+<nav class="nav" id="nav">
+ <button data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>الرئيسية</button>
+ <button data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16M9 8h6M9 12h4"/></svg>الأمراض</button>
+ <button data-go="drugs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.5 8.6l4 5.8"/></svg>الأدوية</button>
+ <button data-go="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4M16 11h.01M18 14h.01"/></svg>العاب</button>
+ <button data-go="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>مراجعة</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="more1.js"></script>
+<script src="more2.js"></script>
+<script src="more3.js"></script>
+<script src="more4.js"></script>
+<script src="more5.js"></script>
+<script src="more6.js"></script>
+<script src="more7.js"></script>
+<script src="more8.js"></script>
+<script src="more9.js"></script>
+<script src="classes.js"></script>
+<script src="rxbrands.js"></script>
+<script src="rxregs.js"></script>
+<script src="rxstudy.js"></script>
+<script src="alt.js"></script>
+<script src="study.js"></script>
+<script src="gemini.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const D=Object.fromEntries(DRUGS.map(d=>[d.id,d])),C=Object.fromEntries(CONDS.map(c=>[c.id,c])),S=Object.fromEntries(SECTIONS.map(s=>[s.id,s]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const dayKey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const today=()=>dayKey(new Date());
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dayKey(d)};
+let st={xp:0,streak:0,last:"",cards:{},days:{},best:0};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem("otc-academy")||"{}"))}catch(e){}
+st.days=st.days||{};st.cards=st.cards||{};
+const save=()=>{try{localStorage.setItem("otc-academy",JSON.stringify(st))}catch(e){}};
+if(st.last&&st.last!==today()&&st.last!==ago(1)){st.streak=0;save()}
+const GOAL=30;
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),1500)};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(n=40){if(reduce)return;const cols=["#2fd4a0","#ff6a4d","#ffd166","#ffffff","#0f5a50"];for(let i=0;i<n;i++){const e=document.createElement("i");e.className="cf";e.style.left=Math.random()*100+"vw";e.style.background=cols[i%cols.length];e.style.setProperty("--x",(Math.random()*160-80)+"px");e.style.animationDelay=Math.random()*.3+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}}
+function floatXP(n,el){if(reduce||!el)return;const r=el.getBoundingClientRect(),e=document.createElement("div");e.className="xpf";e.textContent="+"+n;e.style.left=r.left+r.width/2-15+"px";e.style.top=r.top+"px";document.body.appendChild(e);setTimeout(()=>e.remove(),1100)}
+const addXP=(n,el)=>{st.xp+=n;const t=today();st.days[t]=(st.days[t]||0)+n;floatXP(n,el);
+ if(st.last!==t){st.streak=st.last===ago(1)?st.streak+1:1;st.last=t;toast("🔥 "+st.streak+" يوم ورا بعض");confetti(50)}
+ st.best=Math.max(st.best||0,st.streak);save();hud()};
+const hud=()=>{$("#hxp").textContent=st.xp+" XP";$("#hst").textContent=st.streak};
+
+/* ---------- illustrations ---------- */
+const W="#fff";
+const SECT_ART={
+resp:`<path d="M32 10v18M32 28c-4 0-14 4-14 18 0 6 4 8 7 8s7-4 7-12V28zM32 28c4 0 14 4 14 18 0 6-4 8-7 8s-7-4-7-12V28z" fill="none" stroke="${W}" stroke-width="3.5" stroke-linejoin="round"/>`,
+ear:`<path d="M24 46c0 6 4 9 8 9s7-3 7-7 5-6 7-11c4-9-1-26-15-26-9 0-16 7-16 17" fill="none" stroke="${W}" stroke-width="3.5" stroke-linecap="round"/><path d="M28 30c0-5 3-8 6-8s6 3 6 6-4 5-6 7" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round"/>`,
+eye:`<path d="M6 32s10-16 26-16 26 16 26 16-10 16-26 16S6 32 6 32z" fill="none" stroke="${W}" stroke-width="3.5"/><circle cx="32" cy="32" r="8" fill="${W}"/><circle cx="35" cy="29" r="2.5" fill="currentColor"/>`,
+mouth:`<path d="M18 14c-6 0-9 6-7 14 2 7 3 22 8 22 4 0 4-12 8-12h10c4 0 4 12 8 12 5 0 6-15 8-22 2-8-1-14-7-14-5 0-7 3-13 3s-9-3-15-3z" fill="none" stroke="${W}" stroke-width="3.5" stroke-linejoin="round"/>`,
+git:`<path d="M26 8v10c0 4-12 4-12 18s10 20 20 20 18-6 18-16-8-12-14-10-8 6-14 4" fill="none" stroke="${W}" stroke-width="3.5" stroke-linecap="round"/>`,
+women:`<circle cx="32" cy="24" r="13" fill="none" stroke="${W}" stroke-width="3.5"/><path d="M32 37v20M24 49h16" stroke="${W}" stroke-width="3.5" stroke-linecap="round"/>`,
+men:`<circle cx="27" cy="37" r="13" fill="none" stroke="${W}" stroke-width="3.5"/><path d="M36 28l16-16M40 12h12v12" fill="none" stroke="${W}" stroke-width="3.5" stroke-linecap="round"/>`,
+skin:`<rect x="8" y="14" width="48" height="36" rx="10" fill="none" stroke="${W}" stroke-width="3.5"/><circle cx="22" cy="28" r="4" fill="${W}"/><circle cx="38" cy="36" r="6" fill="none" stroke="${W}" stroke-width="3"/><circle cx="44" cy="24" r="2.5" fill="${W}"/>`,
+msk:`<path d="M18 14a6 6 0 00-6 10l26 26a6 6 0 0010 6 6 6 0 006-10L28 20a6 6 0 00-10-6z" fill="none" stroke="${W}" stroke-width="3.5" stroke-linejoin="round"/>`,
+cns:`<path d="M30 10c-8-2-16 4-16 12-5 2-7 9-3 14-2 7 4 14 11 13 3 5 8 5 8 5V10zM34 10c8-2 16 4 16 12 5 2 7 9 3 14 2 7-4 14-11 13-3 5-8 5-8 5V10z" fill="none" stroke="${W}" stroke-width="3" stroke-linejoin="round"/>`,
+peds:`<circle cx="32" cy="34" r="18" fill="none" stroke="${W}" stroke-width="3.5"/><circle cx="26" cy="32" r="2.5" fill="${W}"/><circle cx="38" cy="32" r="2.5" fill="${W}"/><path d="M26 41c3 3 9 3 12 0M30 16c0-4 6-4 6 0" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round"/>`,
+vit:`<path d="M32 6l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="none" stroke="${W}" stroke-width="3.5" stroke-linejoin="round"/>`,
+life:`<path d="M48 40A20 20 0 1124 12a16 16 0 0024 28z" fill="none" stroke="${W}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="46" cy="16" r="2.5" fill="${W}"/>`
+};
+const secArt=id=>`<svg viewBox="0 0 64 64" style="color:${S[id]?.c||"#000"}">${SECT_ART[id]||SECT_ART.vit}</svg>`;
+const K={vir:"Virus",bac:"Bacteria",fun:"Fungus",par:"Parasite",all:"Allergy",inf:"Inflammation",mec:"Mechanical",aci:"Acid",def:"Deficiency",hor:"Hormonal",ner:"Nervous system",life:"Lifestyle",mot:"Gut motility"};
+const KAR={vir:"فيروس",bac:"بكتيريا",fun:"فطريات",par:"طفيليات",all:"حساسية",inf:"التهاب",mec:"سبب ميكانيكي",aci:"حموضة",def:"نقص",hor:"هرمونات",ner:"أعصاب",life:"عادات",mot:"حركة الأمعاء"};
+function causeArt(k){const s=`stroke="${W}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+ switch(k){
+ case"vir":return `<circle cx="50" cy="50" r="20" fill="${W}" opacity=".9"/>${[...Array(10)].map((_,i)=>{const a=i*Math.PI/5,x=50+Math.cos(a)*30,y=50+Math.sin(a)*30;return `<line x1="${50+Math.cos(a)*20}" y1="${50+Math.sin(a)*20}" x2="${x}" y2="${y}" ${s}/><circle cx="${x}" cy="${y}" r="5" fill="${W}"/>`}).join("")}<circle cx="44" cy="45" r="4" fill="currentColor" opacity=".4"/><circle cx="56" cy="56" r="3" fill="currentColor" opacity=".4"/>`;
+ case"bac":return `<rect x="18" y="26" width="46" height="20" rx="10" fill="${W}" transform="rotate(-20 41 36)"/><rect x="36" y="56" width="42" height="18" rx="9" fill="${W}" opacity=".8" transform="rotate(15 57 65)"/><path d="M14 46c-6 4-4 10-10 12M80 74c6 2 6 8 12 8" ${s}/>`;
+ case"fun":return `<path d="M50 88V50M50 62L28 40M50 56l22-24M28 40L18 22M28 40l-4 0M72 32l8-14M72 32l12 2" ${s}/>${[[18,18],[84,34],[80,14],[50,44],[20,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${W}"/>`).join("")}`;
+ case"par":return `<ellipse cx="50" cy="52" rx="22" ry="17" fill="${W}"/><circle cx="50" cy="30" r="8" fill="${W}"/>${[-1,1].map(d=>[38,50,62].map(y=>`<path d="M${50+d*20} ${y}l${d*16} ${(y-50)/2-6}" ${s}/>`).join("")).join("")}<circle cx="46" cy="29" r="2" fill="currentColor"/><circle cx="54" cy="29" r="2" fill="currentColor"/>`;
+ case"all":return `<circle cx="38" cy="40" r="16" fill="${W}"/>${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return `<circle cx="${38+Math.cos(a)*18}" cy="${40+Math.sin(a)*18}" r="3.5" fill="${W}"/>`}).join("")}<path d="M66 88V70l-10-12M66 70l10-12" ${s}/><path d="M80 60V48M74 46l6-6 6 6" ${s} opacity=".7"/>`;
+ case"inf":return `<path d="M50 90c-18 0-26-14-22-28 3-10 12-14 12-28 10 6 14 14 14 22 4-4 6-8 6-14 10 8 14 18 12 28-2 12-10 20-22 20z" fill="${W}"/><path d="M50 84c-8 0-12-6-10-12 2-5 6-7 8-12 6 6 12 10 12 16 0 5-4 8-10 8z" fill="currentColor" opacity=".35"/>`;
+ case"mec":return `<path d="M30 14a8 8 0 00-8 13l42 42a8 8 0 0013 8 8 8 0 008-13L43 22a8 8 0 00-13-8z" fill="${W}"/><path d="M58 40l-8 8 6 2-8 8" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ case"aci":return `<path d="M50 12c-12 18-22 30-22 44a22 22 0 0044 0c0-14-10-26-22-44z" fill="${W}"/><circle cx="44" cy="58" r="5" fill="currentColor" opacity=".35"/><circle cx="56" cy="68" r="3.5" fill="currentColor" opacity=".35"/><text x="50" y="52" text-anchor="middle" font-size="14" font-weight="900" fill="currentColor" opacity=".6">H+</text>`;
+ case"def":return `<rect x="18" y="32" width="56" height="34" rx="8" ${s}/><rect x="76" y="42" width="8" height="14" rx="3" fill="${W}"/><rect x="25" y="39" width="14" height="20" rx="3" fill="${W}"/>`;
+ case"hor":return `<path d="M8 60c10-26 20-26 30 0s20 26 30 0 16-20 24-6" ${s}/>${[[30,26],[62,26]].map(([x,y])=>`<path d="M${x} ${y-10}l9 5v10l-9 5-9-5V${y-5}z" fill="${W}"/>`).join("")}`;
+ case"ner":return `<circle cx="34" cy="40" r="12" fill="${W}"/><path d="M44 46l30 22M74 68l8-2M74 68l2 8M26 30l-10-10M24 48l-12 8M34 28V14" ${s}/><circle cx="56" cy="55" r="4" fill="${W}"/><circle cx="66" cy="62" r="4" fill="${W}"/>`;
+ case"life":return `<circle cx="50" cy="52" r="30" ${s}/><path d="M50 32v20l14 8" ${s}/><circle cx="50" cy="52" r="4" fill="${W}"/>`;
+ case"mot":return `<path d="M24 22h44c10 0 10 14 0 14H32c-10 0-10 14 0 14h36c10 0 10 14 0 14H30" ${s}/><path d="M24 78l8-6-8-6" ${s}/>`;
+ default:return `<circle cx="50" cy="50" r="24" ${s}/>`}}
+function skinArt(p){const sk="#f2c9a8",dk="#c9785a";let m="";
+ switch(p){
+ case"ring":m=`<circle cx="50" cy="50" r="24" fill="none" stroke="${dk}" stroke-width="6" stroke-dasharray="3 3"/><circle cx="50" cy="50" r="18" fill="#f6d8c0"/>`;break;
+ case"blister":m=[[36,40,8],[54,36,6],[48,56,9],[64,54,5],[30,58,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+3}" fill="#e89a86"/><circle cx="${x}" cy="${y}" r="${r}" fill="#fff6ec" opacity=".9"/>`).join("");break;
+ case"wheal":m=`<path d="M22 46c6-14 22-12 26-4 8-10 26-6 26 8 0 16-20 22-30 12-10 8-26 0-22-16z" fill="#f0a38f" stroke="${dk}" stroke-width="2"/>`;break;
+ case"scale":m=[...Array(9)].map((_,i)=>`<path d="M${26+(i%3)*18} ${34+Math.floor(i/3)*14}q6-6 12 0" stroke="#fff" stroke-width="3" fill="none"/>`).join("");m=`<rect x="20" y="26" width="60" height="46" rx="18" fill="#e3998a"/>`+m;break;
+ case"papule":m=[[34,38],[52,44],[64,32],[40,60],[60,62],[48,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#d9725a"/>`).join("");break;
+ case"burrow":m=`<path d="M24 40c8-6 14 6 22 0s12-8 18-2M30 62c8-4 12 4 20 0" stroke="#8a5a44" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="64" cy="38" r="3" fill="#8a5a44"/><circle cx="50" cy="62" r="3" fill="#8a5a44"/>`;break;
+ case"comedone":m=[[34,40,"#3a2a22"],[56,36,"#fff"],[46,58,"#3a2a22"],[64,56,"#e4a08a"],[30,60,"#fff"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#c9785a" stroke-width="2"/>`).join("");break;
+ default:m=`<path d="M24 40c4-12 40-14 50 0 6 10-4 26-24 24-18-2-30-12-26-24z" fill="#e8907a" opacity=".85"/>`}
+ return `<svg viewBox="0 0 100 100"><rect x="8" y="12" width="84" height="76" rx="22" fill="${sk}"/>${m}</svg>`}
+const art=c=>c.p?skinArt(c.p):`<svg viewBox="0 0 100 100" style="color:${S[c.s].c}">${causeArt(c.k)}</svg>`;
+const mini=c=>c.p?skinArt(c.p):`<svg viewBox="0 0 100 100" style="color:${S[c.s].c}">${causeArt(c.k).replaceAll(W,S[c.s].c).replaceAll('stroke="#fff"','stroke="'+S[c.s].c+'"')}</svg>`;
+
+/* ---------- helpers ---------- */
+const brand=d=>d.b[0]||d.g;
+const secOf=d=>{const c=CONDS.find(c=>c.tx.includes(d.id));return c?S[c.s]:SECTIONS[0]};
+const condRow=(c,i)=>`<button class="row" data-go="cond-${c.id}" style="--i:${i}"><span class="ic" style="background:color-mix(in srgb,${S[c.s].c} 14%,transparent)">${mini(c)}</span><span class="t"><b class="en">${esc(c.en.replace(/ \((recognise & )?refer\)/,""))}${c.tx.length?"":`<span class="ref">refer</span>`}</b><small>${esc(c.ar)}</small></span><span class="go">‹</span></button>`;
+const drugRow=(d,i)=>`<button class="row" data-go="drug-${d.id}" style="--i:${i}"><span class="ic" style="background:color-mix(in srgb,${secOf(d).c} 16%,transparent)"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)" fill="${secOf(d).c}"/></svg></span><span class="t en"><b>${esc(brand(d))}</b><small>${esc(d.g)} · ${esc(d.c)}</small></span><span class="go">‹</span></button>`;
+const dueCards=()=>{const now=Date.now();return DRUGS.filter(d=>(st.cards[d.id]?.due||0)<=now)};
+const getPhoto=id=>{try{return localStorage.getItem("otc-img-"+id)}catch(e){return null}};
+function savePhoto(id,file){const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,520/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*s|0;c.height=img.height*s|0;c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+ try{localStorage.setItem("otc-img-"+id,c.toDataURL("image/jpeg",.78));toast("اتحفظت الصورة")}catch(e){toast("مفيش مساحة كفاية للصورة")}render()};img.src=url}
+
+/* ---------- views ---------- */
+let libSec="all",libQ="",condTab=0;
+const V={
+home(){const t=st.days[today()]||0,pct=Math.min(1,t/GOAL),R=40,L=2*Math.PI*R;
+ const days=[...Array(14)].map((_,i)=>13-i).map(n=>{const x=st.days[ago(n)]||0,d=new Date();d.setDate(d.getDate()-n);return `<div class="${x?"on":""}${n===0?" td":""}" title="${ago(n)}: ${x} XP">${d.getDate()}</div>`}).join("");
+ return `<section class="hero" style="--i:0"><div class="hrow"><div><h1>${st.streak?`${st.streak} يوم ورا بعض`:"يلا نبدأ"}</h1><p>${st.best?`أحسن رقم ليك ${st.best} يوم · `:""}${CONDS.length} حالة و ${DRUGS.length} دوا مستنيينك</p></div>
+ <div class="ring"><svg viewBox="0 0 96 96" width="96" height="96"><circle class="bg" cx="48" cy="48" r="${R}"/><circle class="fg" id="ringfg" cx="48" cy="48" r="${R}" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L*(1-pct)}"/></svg><b>${t}<small>من ${GOAL} XP</small></b></div></div>
+ <div class="days">${days}</div>${t?"":`<div class="alert">${st.streak?`لسه ماخدتش XP النهارده. العب جولة قبل نص الليل، وإلا الـ ${st.streak} يوم يرجعوا صفر.`:"أي XP تاخده النهارده يبدأ الـ streak بتاعك."}</div>`}</section>
+ <div class="h2" style="--i:1">الفصول <small>بترتيب كتب الـ community pharmacy</small></div>
+ <div class="secs" style="--i:2">${SECTIONS.map(s=>`<button class="sec" data-go="sec-${s.id}" style="background:${s.c}">${secArt(s.id)}<span><b>${s.ar}</b><small class="en">${s.en} · ${CONDS.filter(c=>c.s===s.id).length}</small></span></button>`).join("")}</div>
+ <div class="h2" style="--i:3">ابدأ بسرعة</div>
+ <div class="quick" style="--i:4"><button class="qk" data-go="game-counter"><span class="n">⚕</span><b>شيفت في الصيدلية</b><small>مريض قدامك دلوقتي</small></button>
+ <button class="qk" data-go="rx"><span class="n">📷</span><b>قارئ الروشتة</b><small>صوّر واعرف كل دوا</small></button>
+ <button class="qk" data-go="review"><span class="n">${dueCards().length}</span><b>كارت مراجعة</b><small>مستنيينك النهارده</small></button></div>
+ <p class="note" style="--i:5">للتعليم بس. الأسماء التجارية والأسعار من داتاسيت الأدوية المصرية (منتصف 2026)، واتأكد من حالة الـ OTC على قوايم هيئة الدواء.</p>`},
+sec(id){const s=S[id];if(!s)return V.home();const cs=CONDS.filter(c=>c.s===id);
+ return `<button class="back" data-back>‹ رجوع</button><section class="ch" style="background:${s.c}"><div><h1>${s.ar}</h1><div class="ar en">${s.en}</div><div class="tags"><span>${cs.length} conditions</span></div></div><div class="art">${secArt(id)}</div></section>
+ <div class="list" style="margin-top:14px">${cs.map(condRow).join("")}</div>`},
+library(){const cs=CONDS.filter(c=>(libSec==="all"||c.s===libSec)&&(!libQ||(c.en+" "+c.ar+" "+(c.cz||"")).toLowerCase().includes(libQ)));
+ return `<div class="h2">مكتبة الأمراض <small>${CONDS.length} حالة</small></div><input class="search" id="lq" type="search" value="${esc(libQ)}" placeholder="دوّر بالإنجليزي أو بالعربي" aria-label="Search conditions">
+ <div class="filt"><button data-lib="all" class="${libSec==="all"?"on":""}">الكل</button>${SECTIONS.map(s=>`<button data-lib="${s.id}" class="${libSec===s.id?"on":""}">${s.ar}</button>`).join("")}</div>
+ <div class="cnt">${cs.length} نتيجة</div><div class="list" id="ll">${cs.map(condRow).join("")||`<p class="note">مفيش نتايج.</p>`}</div>`},
+cond(id){const c=C[id];if(!c)return V.library();const s=S[c.s];
+ const tabs=[`<div class="card"><h3><i></i><span class="en">Overview</span></h3><p class="en" style="margin:0" data-tr>${c.ov}</p><div class="eg">${c.eg}</div></div>
+ ${c.cz?`<div class="card"><h3><i></i><span class="en">Cause & pathophysiology</span></h3><p class="en" style="margin:0" data-tr>${c.cz}</p></div>`:""}
+ ${c.sx?`<div class="card"><h3><i></i><span class="en">Symptoms</span></h3><div class="sx en">${c.sx.map(x=>`<span data-tr>${x}</span>`).join("")}</div></div>`:""}`,
+ `<div class="card"><h3><i></i><span class="en">Ask the patient</span></h3><ul class="b en">${c.q.map(x=>`<li data-tr>${x}</li>`).join("")}</ul></div>
+ <div class="card rf"><h3><i style="background:var(--coral)"></i>Red flags: حوّل لدكتور</h3><ul class="b en">${c.rf.map(x=>`<li data-tr>${x}</li>`).join("")}</ul></div>
+ <div class="card"><h3><i></i>المريض بيقول</h3><div class="bubble">«${c.pt}»</div><button class="btn" data-go="game-counter-${c.id}">جرّب تتصرف</button></div>`,
+ `${c.tx.length?`<div class="card"><h3><i></i><span class="en">OTC options</span></h3><div class="list">${c.tx.map(i=>D[i]).map(drugRow).join("")}</div></div>`:`<div class="card rf"><h3><i style="background:var(--coral)"></i>مفيش علاج OTC هنا</h3><p style="margin:0">دي حالة لازم تتعرف وتتحوّل لدكتور.</p></div>`}
+ <div class="card"><h3><i></i><span class="en">Non-drug advice</span></h3><ul class="b en">${c.adv.map(x=>`<li data-tr>${x}</li>`).join("")}</ul></div>`];
+ return `<button class="back" data-back>‹ رجوع</button>
+ <section class="ch" style="background:${s.c}"><div><h1 class="en">${esc(c.en)}</h1><div class="ar">${esc(c.ar)}</div><div class="tags">${c.k?`<span>${KAR[c.k]} · <bdi>${K[c.k]}</bdi></span>`:""}<span>${s.ar}</span>${c.tx.length?"":"<span>Refer</span>"}</div></div><a class="art" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(c.en.replace(/ \(.*?\)/g,"")+" symptoms")}" target="_blank" rel="noopener" aria-label="صور المرض على جوجل">${art(c)}</a></section>
+ <div class="chips" style="margin-top:10px"><a class="chip" style="text-decoration:none;color:inherit" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(c.en.replace(/ \(.*?\)/g,"")+" symptoms")}" target="_blank" rel="noopener">🔎 صور المرض على جوجل</a>${c.s==="skin"||c.p?`<a class="chip" style="text-decoration:none;color:inherit" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent("site:dermnetnz.org "+c.en.replace(/ \(.*?\)/g,""))}" target="_blank" rel="noopener">📚 صور من أطلس DermNet</a>`:""}</div>
+ ${langBar()}
+ <div class="tabs"><span class="ind" style="inset-inline-start:calc(4px + ${condTab}*(100% - 8px)/3)"></span>${["الشرح","الكاونتر","العلاج"].map((t,i)=>`<button data-tab="${i}" class="${i===condTab?"on":""}">${t}</button>`).join("")}</div>
+ <div id="tabc" class="view">${tabs[condTab]}</div>`},
+drugs(){return `<div class="h2">الأدوية <small>${DB?DB.length.toLocaleString("en"):"25,070"} دوا مصري</small></div>
+ <input class="search" id="dq" type="search" value="${esc(dbQ)}" placeholder="اكتب اسم الدوا أو المادة الفعالة، حتى لو غلط" aria-label="Search all Egyptian drugs" autocomplete="off">
+ <button class="row" data-go="rx" style="margin-bottom:10px"><span class="ic" style="background:var(--soft)">📷</span><span class="t"><b>صوّر روشتة</b><small>يقرا الأدوية وتخصص الدكتور ويربط بينهم</small></span><span class="go">‹</span></button>
+ <div id="dbst" class="note"></div><div id="dr"></div>
+ <div class="h2" style="font-size:18px">شرح مفصّل <small>${DRUGS.length} دوا OTC</small></div><div class="list" id="dl">${DRUGS.map(drugRow).join("")}</div>`},
+prod(i){if(!DB){loadDB().then(render);return `<div class="note">بحمّل داتا الأدوية…</div>`}const r=DB[+i];if(!r)return V.drugs();const ci=clsInfo(r[3]),m=r[8]&&D[r[8]];
+ const same=DB.map((x,j)=>[x,j]).filter(([x,j])=>j!=i&&x[2]===r[2]&&x[7]===0).sort((a,b)=>a[0][5]-b[0][5]).slice(0,15);
+ return `<button class="back" data-back>‹ رجوع</button>
+ <a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(r[0])}" target="_blank" rel="noopener" style="display:block;text-decoration:none;position:relative"><div class="pack" style="background:${m?secOf(m).c:"#0f5a50"}"><h1 style="font-size:18px">${esc((r[3]||"Drug").split(".")[0].slice(0,24))}</h1><div class="bx"><b>${esc(r[0].split(" ").slice(0,2).join(" "))}</b><small>${esc(r[2].slice(0,60))}</small><i style="background:var(--mint)"></i></div></div><span style="position:absolute;top:10px;inset-inline-start:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700">🔎 دوس تشوف العلبة على جوجل</span></a>
+ <div class="h2 en" style="margin-top:14px">${esc(r[0])}</div>${r[1]?`<div class="note" style="margin-top:-8px">${esc(r[1])}</div>`:""}${langBar()}
+ ${r[7]?`<div class="card rf"><b>${r[7]===1?"الدوا ده متلغي التسجيل بتاعه":"الدوا ده مش متاح حالياً (N/A)"}</b></div>`:""}
+ <div class="card"><dl class="kv en"><dt>Active ingredient</dt><dd>${esc(r[2])}</dd><dt>Class</dt><dd>${esc(r[3]||"—")}</dd><dt>Route</dt><dd>${esc(r[4]||"—")}</dd><dt>Company</dt><dd>${esc(r[6]||"—")}</dd><dt>Price</dt><dd>${r[5]} EGP</dd></dl></div>
+ ${ci?`<div class="card"><h3><i></i><span class="en">Mechanism</span></h3><p class="en" style="margin:0" data-tr>${ci[1]}</p><h3 style="margin-top:12px"><i></i><span class="en">Main uses</span></h3><p class="en" style="margin:0" data-tr>${ci[2]}</p><div class="eg">${ci[3]}</div><p class="note">الشرح ده على مستوى المجموعة الدوائية (${esc(r[3])})، مش للمنتج ده بالذات.</p></div>`:`<div class="card"><p style="margin:0">مفيش شرح للمجموعة دي لسه. ارجع للنشرة الداخلية.</p></div>`}
+ ${aiDrugBox(r)}${learnLinks(firstIngr(r[2]))}
+ ${m?`<button class="row" data-go="drug-${m.id}"><span class="ic" style="background:var(--soft)">📘</span><span class="t"><b>اقرا الشرح المفصّل: <span class="en">${esc(m.g)}</span></b><small>الميكانيزم بالمصري، والجرعة، ونصايح المريض، والحالات</small></span><span class="go">‹</span></button>`:""}
+ ${same.length?`<div class="card"><h3><i></i>نفس المادة الفعالة (بدايل)</h3><div class="alts en">${same.map(([x,j])=>`<div data-go="prod-${j}" style="cursor:pointer"><span>${esc(x[0])}</span><b>${x[5]} EGP</b></div>`).join("")}</div></div>`:""}
+ <p class="note">الداتا من داتاسيت الأدوية المصرية المفتوحة (منتصف 2026). مش كل دوا هنا OTC، والأسعار ممكن تكون اتغيّرت.</p>`},
+drug(id){const d=D[id];if(!d)return V.drugs();const used=CONDS.filter(c=>c.tx.includes(d.id)),s=secOf(d),ph=getPhoto(d.id),a=(typeof ALT!=="undefined"&&ALT[d.id])||[];
+ return `<button class="back" data-back>‹ رجوع</button>
+ <a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(brand(d)+" "+d.g+" Egypt")}" target="_blank" rel="noopener" style="display:block;text-decoration:none;position:relative" aria-label="صور ${esc(brand(d))} على جوجل">
+ ${ph?`<img class="photo" src="${ph}" alt="${esc(brand(d))}">`:`<div class="pack" style="background:${s.c}"><h1>${esc(d.c)}</h1><div class="bx"><b>${esc(brand(d))}</b><small>${esc(d.g)}</small><i style="background:${s.c}"></i></div></div>`}
+ <span style="position:absolute;top:10px;inset-inline-start:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700">🔎 دوس تشوف العلبة على جوجل</span></a>
+ <label class="upl"><input type="file" accept="image/*" data-photo="${d.id}" hidden>${ph?"غيّر الصورة":"📷 ارفع صورة العلبة من موبايلك"}</label>
+ <p class="note">${ph?"صورتك، ومتخزنة على الجهاز ده بس.":"الشكل ده توضيحي. صوّر العلبة في الصيدلية وارفعها، وهتفضل على موبايلك."}</p>
+ <div class="h2 en" style="margin-top:8px">${esc(d.b.join(" / ")||d.g)}</div><div class="en note" style="margin-top:-8px">${esc(d.g)} · ${esc(d.c)}</div>${langBar()}
+ <div class="card"><h3><i></i><span class="en">Mechanism of action</span></h3><p class="en" style="margin:0" data-tr>${d.moa}</p><div class="eg">${d.meg}</div></div>
+ <div class="card"><dl class="kv en"><dt>Adult dose</dt><dd data-tr>${d.d}</dd><dt>Side effects</dt><dd data-tr>${d.se}</dd><dt>Cautions</dt><dd data-tr>${d.ci}</dd></dl></div>
+ <div class="card"><h3><i></i>قول للمريض</h3><div class="bubble">${d.tip}</div></div>
+ <button class="row" data-dbsearch="${esc(d.g.split(" ")[0])}"><span class="ic" style="background:var(--soft)">🔎</span><span class="t"><b>كل المنتجات اللي فيها المادة دي</b><small>دوّر في داتا الأدوية المصرية كلها</small></span><span class="go">‹</span></button>
+ ${a.length?`<div class="card"><h3><i></i>موجود في السوق المصري</h3><p class="note" style="margin-top:0">الأرخص الأول، والأسعار من داتاسيت منتصف 2026 وممكن تكون اتغيّرت.</p><div class="alts en">${a.map(([n,p])=>`<div><span>${esc(n)}</span><b>${p} EGP</b></div>`).join("")}</div></div>`:""}
+ ${learnLinks(d.g.split(" (")[0])}
+ <div class="card"><h3><i></i><span class="en">Used in</span></h3><div class="chips">${used.map(c=>`<button class="chip en" data-go="cond-${c.id}">${esc(c.en)}</button>`).join("")}</div></div>`},
+games(){const g=[["counter","شيفت في الصيدلية","مريض بيكلّمك بالمصري: تصرف ولا تحوّل؟ · 10 XP","#0f5a50","ner"],["match","Brand ↔ Generic","وصّل الاسم التجاري بالمادة الفعالة · 15 XP","#d06a1f","mot"],["moa","Mechanism Quiz","اقرا الميكانيزم واعرف الدوا · 10 XP","#7a4fb3","hor"],["use","بيتصرف لإيه؟","الدوا ده لأنهي حالة؟ · 5 XP","#2f6fb0","aci"],["cause","السبب إيه؟","فيروس ولا بكتيريا ولا فطر؟ · 5 XP","#c8323f","vir"],["redflag","Refer or treat?","الحالة دي تتصرف ولا تتحوّل؟ · 5 XP","#b8478f","inf"]];
+ return `<div class="h2">العاب</div>${g.map(([id,t,s,c,k],i)=>`<button class="gm" data-go="game-${id}" style="background:${c};--i:${i}"><svg viewBox="0 0 100 100">${causeArt(k)}</svg><span><b>${t}</b><small>${s}</small></span></button>`).join("")}`},
+review(){return reviewView()}
+};
+
+/* ---------- games ---------- */
+let G=null;
+const opt=(v,html)=>`<button class="opt" data-ans="${v}">${html}</button>`;
+const gHead=t=>`<button class="back" data-go="games">‹ العاب</button><div class="h2">${t}</div>`;
+function counter(fixed){const c=fixed&&C[fixed]?C[fixed]:pick(CONDS,1)[0];const refer=!c.tx.length||Math.random()<.3;const right=refer?"refer":c.tx[0];
+ const pool=pick(DRUGS.filter(d=>!c.tx.includes(d.id)),3).map(d=>d.id);const opts=shuffle(refer?[...(c.tx.length?[c.tx[0]]:[]),...pool.slice(0,c.tx.length?2:3),"refer"]:[right,...pool.slice(0,2),"refer"]);
+ G={type:"counter",right,c};
+ return gHead("شيفت في الصيدلية")+`<div class="card"><div class="bubble">«${c.pt}»</div>${refer&&c.tx.length?`<div class="bubble">«وكمان…» <span class="en">${pick(c.rf,1)[0]}</span></div>`:""}<p class="note">هتتصرف إزاي؟</p>
+ ${opts.map(o=>opt(o,o==="refer"?"حوّله لدكتور":`<span class="en">${esc(brand(D[o]))} <small>(${esc(D[o].g)})</small></span>`)).join("")}<div id="why"></div></div>`}
+function moa(){const d=pick(DRUGS,1)[0];const o=shuffle([d,...pick(DRUGS.filter(x=>x.c!==d.c),3)]);G={type:"moa",right:d.id,d};
+ return gHead("Mechanism Quiz")+`<div class="card"><p class="en" style="margin-top:0">${d.moa}</p><div class="eg">${d.meg}</div>${o.map(x=>opt(x.id,`<span class="en">${esc(x.g)}</span>`)).join("")}<div id="why"></div></div>`}
+function use(){const d=pick(DRUGS,1)[0];const ok=CONDS.filter(c=>c.tx.includes(d.id));const r=pick(ok,1)[0];const o=shuffle([r,...pick(CONDS.filter(c=>!c.tx.includes(d.id)),3)]);G={type:"use",right:r.id,ok:ok.map(c=>c.id),d};
+ return gHead("بيتصرف لإيه؟")+`<div class="card"><div class="h2 en" style="margin-top:0;justify-content:center">${esc(brand(d))}</div><p class="en note" style="text-align:center">${esc(d.g)}</p>${o.map(c=>opt(c.id,`<span class="en">${esc(c.en)}</span> · ${esc(c.ar)}`)).join("")}<div id="why"></div></div>`}
+function cause(){const c=pick(CONDS.filter(c=>c.k),1)[0];const o=shuffle([c.k,...pick(Object.keys(K).filter(k=>k!==c.k),3)]);G={type:"cause",right:c.k,c};
+ return gHead("السبب إيه؟")+`<div class="card"><div class="h2 en" style="margin-top:0">${esc(c.en)}</div><p class="note">${esc(c.ar)}</p>${o.map(k=>opt(k,`${KAR[k]} · <span class="en">${K[k]}</span>`)).join("")}<div id="why"></div></div>`}
+function redflag(){const c=pick(CONDS.filter(c=>c.tx.length),1)[0];const isRf=Math.random()<.5;const line=isRf?pick(c.rf,1)[0]:c.pt;G={type:"redflag",right:isRf?"refer":"treat",c};
+ return gHead("Refer or treat?")+`<div class="card"><p class="note" style="margin-top:0">${esc(c.ar)} · <span class="en">${esc(c.en)}</span></p><div class="bubble ${isRf?"en":""}">${isRf?esc(line):"«"+line+"»"}</div>${opt("treat","أتصرف من الصيدلية")}${opt("refer","أحوّله لدكتور")}<div id="why"></div></div>`}
+function match(){const ds=pick(DRUGS.filter(d=>d.b.length),5);G={type:"match",left:null,done:0};
+ return gHead("Brand ↔ Generic")+`<p class="note">دوس على الاسم التجاري وبعدين المادة الفعالة بتاعته.</p><div class="match en"><div>${shuffle(ds).map(d=>`<button data-l="${d.id}">${esc(d.b[0])}</button>`).join("")}</div><div>${shuffle(ds).map(d=>`<button data-r="${d.id}">${esc(d.g)}</button>`).join("")}</div></div><div id="why"></div>`}
+function answer(btn){if(!G||G.answered)return;const a=btn.dataset.ans;const isOk=v=>G.type==="use"?G.ok.includes(v):v===G.right;const ok=isOk(a);G.answered=1;
+ document.querySelectorAll(".opt").forEach(b=>{if(isOk(b.dataset.ans))b.classList.add("ok")});if(!ok)btn.classList.add("no");
+ let why="",next=`game-${G.type}`;
+ if(G.type==="counter")why=G.right==="refer"?"فيه red flag أو الحالة محتاجة دكتور، فالتحويل هو الصح.":"الاختيار المناسب: "+esc(brand(D[G.right]))+". "+D[G.right].tip;
+ if(G.type==="cause"||G.type==="redflag")why=G.c.cz||"";
+ const link=G.type==="moa"||G.type==="use"?`drug-${G.type==="moa"?G.right:G.d.id}`:`cond-${G.c.id}`;
+ $("#why").innerHTML=`<p style="font-weight:900;color:${ok?"var(--ok)":"var(--bad)"}">${ok?"صح!":"لأ، مش كده"}</p>${why?`<p class="${G.type==="cause"||G.type==="redflag"?"en":""}">${why}</p>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" data-go="${link}">افتح الكارت</button><button class="btn" data-go="${next}">اللي بعده</button></div>`;
+ if(ok)addXP({counter:10,moa:10,use:5,cause:5,redflag:5}[G.type],btn);else if(G.type==="moa"||G.type==="use"){const id=G.type==="moa"?G.right:G.d.id;st.cards[id]=Object.assign({ef:2.5,iv:0},st.cards[id],{due:0});save()}}
+function matchTap(b){if(b.classList.contains("done"))return;if(b.dataset.l){document.querySelectorAll("[data-l]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");G.left=b.dataset.l;return}
+ if(!G.left)return;const l=document.querySelector(`[data-l="${G.left}"]`);
+ if(b.dataset.r===G.left){l.classList.add("done");b.classList.add("done");l.classList.remove("sel");G.done++;G.left=null;if(G.done===5){addXP(15,b);confetti(60);$("#why").innerHTML=`<p style="font-weight:900;color:var(--ok)">خلّصتها!</p><button class="btn" data-go="game-match">جولة كمان</button>`}}
+ else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no");toast("حاول تاني")}}
+
+/* ---------- review (SM-2 lite) ---------- */
+let cur=null;
+function reviewView(){const due=dueCards();if(!due.length)return `<div class="h2">مراجعة</div><div class="card" style="text-align:center;padding:30px"><div class="h2" style="justify-content:center;margin:0">خلّصت مراجعة النهاردة</div><p class="note">ارجع بكرة، أو العب جولة.</p><button class="btn" data-go="games">العاب</button></div>`;
+ cur=cur&&due.some(d=>d.id===cur)?cur:pick(due,1)[0].id;const d=D[cur],done=DRUGS.length-due.length;
+ return `<div class="h2">مراجعة <small>${due.length} فاضلين</small></div><div class="prog"><i style="width:${done/DRUGS.length*100}%"></i></div>
+ <div class="fcw"><div class="fc" id="fc"><div class="f"><div class="big en">${esc(brand(d))}</div><p style="opacity:.8">المادة الفعالة؟ الـ class؟ الميكانيزم؟</p><button class="btn" style="background:#fff;color:var(--brand)" id="show">اقلب الكارت</button></div>
+ <div class="bk"><div class="big en">${esc(d.g)}</div><div class="en note">${esc(d.c)}</div><div class="eg" style="text-align:start">${d.meg}</div></div></div></div>
+ <div class="rate" id="rate" style="visibility:hidden"><button class="btn alt" data-rate="1">نسيته</button><button class="btn alt" data-rate="3">صعب</button><button class="btn" data-rate="5">سهل</button></div>`}
+function rate(q,el){const c=Object.assign({ef:2.5,iv:0,due:0},st.cards[cur]);if(q<3)c.iv=0;else{c.iv=c.iv?Math.round(c.iv*c.ef):1;c.ef=Math.max(1.3,c.ef+.1-(5-q)*(.08+(5-q)*.02))}
+ c.due=q<3?Date.now()+6e5:Date.now()+c.iv*864e5;st.cards[cur]=c;save();if(q>=3)addXP(2,el);cur=null;render()}
+
+/* ---------- full Egyptian drug DB with fuzzy search ---------- */
+let DB=null,IDX=null,dbQ="",dbLoading=null;
+const nLat=s=>s.toUpperCase().replace(/PH/g,"F").replace(/[^A-Z0-9]/g,"").replace(/Y/g,"I").replace(/(.)\1+/g,"$1");
+const nAr=s=>s.replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\u0621-\u064A0-9]/g,"");
+function loadDB(){if(DB)return Promise.resolve();if(dbLoading)return dbLoading;
+ const st=()=>$("#dbst");dbLoading=(async()=>{try{const res=await fetch("drugs.json");const rd=res.body.getReader();let got=0,ch=[];for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;const e=st();if(e)e.textContent="بحمّل داتا الأدوية… "+(got/1048576).toFixed(1)+" MB"}
+  const txt=new TextDecoder().decode(await new Blob(ch).arrayBuffer());DB=JSON.parse(txt);
+  IDX=DB.map(r=>{const w=r[0].split(" ")[0];return{n:nLat(r[0]),w:nLat(w),w2:nLat(r[0].split(" ").slice(0,2).join(" ")),a:nAr(r[1]),k:nAr(r[1]).replace(/[اوي]/g,""),s:r[2].split("+").map(x=>nLat(x.replace(/\(.*?\)/g,"")))}});
+  const e=st();if(e)e.textContent="";const dq=$("#dq");if(dq&&dq.value)doSearch(dq.value)}catch(err){const e=st();if(e)e.textContent="مقدرتش أحمّل الداتا. جرّب تاني."}})();return dbLoading}
+function lev(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const c=[i];let mn=i;for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<mn)mn=c[j]}if(mn>max)return max+1;p=c}return p[b.length]}
+function score(ix,q,isAr){if(isAr){if(!ix.a)return 0;if(ix.a.startsWith(q))return 100;if(ix.a.includes(q))return 80;const qk=q.replace(/[اوي]/g,"");if(qk.length>1&&ix.k.startsWith(qk))return 75;const d=lev(q,ix.a.slice(0,q.length),Math.max(1,q.length/4|0));return d<=Math.max(1,q.length/4|0)?60-d*10:0}
+ if(ix.w===q||ix.w2===q)return 120;if(ix.n.startsWith(q))return 100;let best=0;for(const s of ix.s){if(s===q)best=Math.max(best,110);else if(s.startsWith(q))best=Math.max(best,95)}if(best)return best;if(q.length>=4&&ix.n.includes(q))return 70;
+ const tol=q.length<=4?1:q.length<=7?2:3;let d=lev(q,ix.w.slice(0,q.length+1),tol);d=Math.min(d,lev(q,ix.w,tol));for(const s of ix.s){d=Math.min(d,lev(q,s.slice(0,q.length),tol),lev(q,s,tol))}return d<=tol?60-d*12:0}
+function doSearch(raw){dbQ=raw;const box=$("#dr");if(!box)return;const t=raw.trim();if(!t){box.innerHTML="";$("#dl").parentElement&&($("#dl").style.display="");return}
+ const isAr=/[\u0600-\u06FF]/.test(t);const q=isAr?nAr(t):nLat(t);
+ const mono=DRUGS.filter(d=>{const s=nLat(d.b.join(" ")+" "+d.g);return !isAr&&q.length>1&&(s.includes(q)||lev(q,nLat(d.g).slice(0,q.length),q.length<=4?1:2)<=(q.length<=4?1:2))});
+ if(!DB){box.innerHTML=(mono.length?`<div class="list">${mono.slice(0,5).map(drugRow).join("")}</div>`:"");loadDB();return}
+ const res=[];for(let i=0;i<DB.length;i++){const s=score(IDX[i],q,isAr);if(s)res.push([s-(DB[i][7]?15:0),i])}
+ res.sort((a,b)=>b[0]-a[0]||DB[a[1]][5]-DB[b[1]][5]);
+ const exact=res.length&&res[0][0]>=95;const top=res.slice(0,40);
+ const ingr={};for(const [,i] of top){const k=DB[i][2];ingr[k]=(ingr[k]||0)+1}
+ const guess=!exact&&top.length?`<p class="note">مش لاقي «${esc(t)}» بالظبط. يمكن تقصد:</p>`:"";
+ box.innerHTML=(mono.length?`<div class="h2" style="font-size:16px;margin-top:4px">شرح مفصّل</div><div class="list">${mono.slice(0,4).map(drugRow).join("")}</div>`:"")+
+ (top.length?`<div class="h2" style="font-size:16px">${guess?"":"في السوق المصري"} <small>${res.length} نتيجة</small></div>${guess}
+ <div class="chips" style="margin-bottom:10px">${Object.keys(ingr).slice(0,6).map(k=>`<button class="chip en" data-dbq="${esc(k)}">${esc(k.length>40?k.slice(0,40)+"…":k)}</button>`).join("")}</div>
+ <div class="list">${top.map(([,i],n)=>{const r=DB[i],ci=clsInfo(r[3]);return `<button class="row" data-go="prod-${i}" style="--i:${Math.min(n,8)}"><span class="ic" style="background:var(--soft)">${r[8]?"📘":"💊"}</span><span class="t"><b class="en">${esc(r[0])}</b><small class="en">${esc(r[2].slice(0,70))}</small><small>${ci?esc(ci[3]):esc(r[3]||"")}${r[7]?" · مش متاح":""}</small></span><b style="white-space:nowrap;font-size:13px">${r[5]} £</b></button>`}).join("")}</div>`:`<p class="note">مفيش نتايج. جرّب تكتب أول كام حرف من الاسم.</p>`);
+ $("#dl").style.display="none"}
+/* ---------- Claude-powered extras: exact MOA, translation, prescription reader ---------- */
+let SAMPLE=null,SLIM=null;
+(async()=>{try{SAMPLE=await window.claude?.use?.("sample")}catch(e){SAMPLE=null}if(!SAMPLE&&window.gemSample)SAMPLE=window.gemSample();try{if(SAMPLE)SLIM=await SAMPLE.limits()}catch(e){SLIM=null}render()})();
+window.reloadAI=()=>{SAMPLE=window.gemSample&&window.gemSample();SLIM=SAMPLE?{images:true}:null};
+const cget=k=>{try{return JSON.parse(localStorage.getItem("otc-ai-"+k)||"null")}catch(e){return null}};
+const cset=(k,v)=>{try{localStorage.setItem("otc-ai-"+k,JSON.stringify(v))}catch(e){}};
+const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+const aiErr=e=>e&&e.code==="bad_key"?"مفتاح Gemini مش شغال — راجعه من صفحة إعداد الذكاء الاصطناعي.":e&&e.code==="not_granted"?"الميزة دي محتاجة إذن، ومتاحة لما تفتح الأبلكيشن من Claude.":e&&e.code==="rate_limited"?"الطلبات كتير، جرّب بعد شوية.":"حصلت مشكلة، جرّب تاني.";
+const learnLinks=name=>{const q=encodeURIComponent(name);return `<div class="card"><h3><i></i>اعرف أكتر عن <span class="en">${esc(name)}</span></h3><div class="chips">
+ <a class="chip" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" href="https://www.drugs.com/search.php?searchterm=${q}">Drugs.com</a>
+ <a class="chip" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=${q}">DailyMed (النشرة)</a>
+ <a class="chip" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" href="https://go.drugbank.com/unearth/q?searcher=drugs&query=${q}">DrugBank</a>
+ <a class="chip" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" href="https://search.medscape.com/search/?q=${q}">Medscape</a>
+ <a class="chip" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" href="https://en.wikipedia.org/wiki/Special:Search?search=${q}">Wikipedia</a></div></div>`};
+const firstIngr=s=>(s||"").split("+")[0].replace(/\(.*?\)/g,"").replace(/[0-9].*$/,"").trim();
+
+/* exact mechanism for any product */
+function aiDrugBox(r){const key="d-"+hash(r[2]);const got=cget(key);
+ if(got)return aiDrugHtml(got);
+ if(!SAMPLE)return "";
+ return `<div class="card" id="aid"><h3><i></i>الميكانيزم بالظبط لـ <span class="en">${esc(r[2].slice(0,50))}</span></h3><p class="note" style="margin-top:0">شرح للمادة الفعالة نفسها (مش للمجموعة بس)، بالإنجليزي والمصري والفصحى.</p><button class="btn" data-aidrug="${DB.indexOf(r)}">✨ اشرحلي الدوا ده</button></div>`}
+function aiDrugHtml(j){const L=(t,a)=>a?`<h3 style="margin-top:12px"><i></i>${t}</h3>${a}`:"";const li=a=>Array.isArray(a)&&a.length?`<ul class="b">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:"";
+ return `<div class="card"><h3><i></i><span class="en">Mechanism of action (each ingredient)</span></h3><p class="en" style="margin:0">${esc(j.moa_en||"")}</p><div class="eg">${esc(j.moa_eg||"")}</div>${j.moa_msa?`<p style="margin:10px 0 0"><b>بالفصحى: </b>${esc(j.moa_msa)}</p>`:""}
+ ${L('<span class="en">Uses</span>',`<p class="en" style="margin:0">${esc(j.uses_en||"")}</p><p style="margin:6px 0 0">${esc(j.uses_eg||"")}</p>`)}
+ ${L("قول للمريض",li(j.counsel_eg))}${L('<span class="en">Main cautions</span>',`<div class="en">${li(j.cautions_en)}</div>`)}
+ ${j.status_eg?`<p style="margin:10px 0 0"><b>صرف: </b>${esc(j.status_eg)}</p>`:""}<p class="note">الشرح ده اتولّد بالذكاء الاصطناعي، فراجعه على النشرة أو المصادر اللي تحت.</p></div>`}
+async function runAiDrug(i,btn){const r=DB[i];btn.disabled=true;btn.textContent="بيكتب الشرح…";
+ const prompt=`You are a clinical pharmacology tutor for Egyptian pharmacy students. Explain this Egyptian product.
+Product: ${r[0]}
+Active ingredient(s): ${r[2]}
+Class in database: ${r[3]}
+Route: ${r[4]}
+Return JSON only: {"moa_en": "precise mechanism for EACH active ingredient, 2-4 sentences, receptor/enzyme level", "moa_eg": "same in Egyptian colloquial Arabic, keep drug and receptor names in English", "moa_msa": "same in Modern Standard Arabic", "uses_en": "main approved indications", "uses_eg": "indications in Egyptian Arabic", "counsel_eg": ["3-5 counselling points in Egyptian Arabic"], "cautions_en": ["3-5 key contraindications or interactions"], "status_eg": "whether usually OTC or prescription in Egypt, in Egyptian Arabic, say if unsure"}. If an ingredient is a cosmetic or herbal with weak evidence, say so honestly.`;
+ try{const j=await SAMPLE.json(prompt,{modelTier:"default"});cset("d-"+hash(r[2]),j);$("#aid").outerHTML=aiDrugHtml(j)}catch(e){btn.disabled=false;btn.textContent="✨ اشرحلي الدوا ده";toast(aiErr(e))}}
+
+/* translation of any English block into Egyptian or MSA */
+let LANG="en";
+const langBar=()=>SAMPLE?`<div class="filt" style="margin:10px 0 0"><button data-lang="en" class="${LANG==="en"?"on":""}">English</button><button data-lang="eg" class="${LANG==="eg"?"on":""}">مصري</button><button data-lang="msa" class="${LANG==="msa"?"on":""}">فصحى</button></div>`:"";
+async function translatePage(lang){LANG=lang;document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+ const els=[...app.querySelectorAll("[data-tr]")];els.forEach(e=>{if(!e.dataset.orig)e.dataset.orig=e.textContent});
+ if(lang==="en"){els.forEach(e=>{e.textContent=e.dataset.orig;e.dir="ltr";e.classList.add("en")});return}
+ const need=[];els.forEach(e=>{const c=cget("t-"+lang+"-"+hash(e.dataset.orig));if(c){e.textContent=c;e.dir="rtl";e.classList.remove("en")}else need.push(e)});
+ if(!need.length)return;toast("بيترجم…");
+ for(let s=0;s<need.length;s+=30){const part=need.slice(s,s+30);const src=part.map(e=>e.dataset.orig);
+  const style=lang==="eg"?"Egyptian colloquial Arabic (عامية مصرية) as a pharmacist would explain to a colleague":"Modern Standard Arabic (الفصحى)";
+  try{const out=await SAMPLE.json(`Translate each item of this JSON array into ${style}. Keep drug names, receptor names, enzymes and abbreviations in English. Return a JSON array of strings with exactly ${src.length} items in the same order.\n${JSON.stringify(src)}`,{modelTier:"default"});
+   part.forEach((e,i)=>{if(typeof out[i]==="string"&&LANG===lang){cset("t-"+lang+"-"+hash(src[i]),out[i]);e.textContent=out[i];e.dir="rtl";e.classList.remove("en")}})}catch(e){toast(aiErr(e));return}}}
+
+/* prescription reader */
+let RX=null;
+const rxView=()=>{if(!SAMPLE||!(SLIM&&SLIM.images))return `<div class="h2">قارئ الروشتة</div><div class="card"><p style="margin:0">الميزة دي شغالة جوه تطبيق Claude، أو هنا ببلاش لو حطيت مفتاح Gemini المجاني.</p><button class="btn" data-go="ai" style="margin-top:12px">⚙️ فعّل الذكاء الاصطناعي ببلاش</button></div>`;
+ return `<div class="h2">📷 قارئ الروشتة</div>
+ <label class="upl" style="padding:26px"><input type="file" accept="image/*" capture="environment" id="rxin" hidden>صوّر الروشتة أو اختار صورة</label>
+ <p class="note">الصورة بتتبعت للذكاء الاصطناعي (Claude أو Gemini) عشان يقراها، ومش بتتحفظ. ماتصوّرش اسم المريض لو مش لازم. خط الدكاترة صعب، فاعتبر القراءة تخمين لحد ما تتأكد بنفسك.</p><div id="rxout">${RX?rxHtml(RX):""}</div>`};
+function dbMatch(q){if(!DB||!q)return[];const isAr=/[\u0600-\u06FF]/.test(q);const n=isAr?nAr(q):nLat(q.split(" ")[0]);if(!n)return[];const res=[];for(let i=0;i<DB.length;i++){if(DB[i][7])continue;const s=score(IDX[i],n,isAr);if(s)res.push([s,i])}return res.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1])}
+function rxHtml(j){const it=j.items||[];return `<div class="card"><dl class="kv"><dt>الدكتور</dt><dd>${esc(j.doctor?.name||"مش واضح")}</dd><dt>التخصص</dt><dd>${esc(j.doctor?.specialty_eg||j.doctor?.specialty||"مش مكتوب")}</dd>${j.patient_age?`<dt>السن</dt><dd>${esc(j.patient_age)}</dd>`:""}<dt>التشخيص المتوقع</dt><dd>${esc(j.diagnosis_eg||"—")}</dd></dl>${j.links_eg?`<div class="eg">${esc(j.links_eg)}</div>`:""}</div>
+ ${it.map((x,k)=>{const ms=dbMatch(x.brand_guess||x.as_written).concat(dbMatch(x.active_ingredient)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3);const ci=ms.length?clsInfo(DB[ms[0]][3]):null;
+ return `<div class="card"><h3><i></i>${k+1}. <span class="en">${esc(x.brand_guess||x.as_written||"?")}</span> <small class="note">(ثقة ${Math.round((x.confidence||0)*100)}%)</small></h3>
+ <dl class="kv"><dt>مكتوب</dt><dd class="en">${esc(x.as_written||"")}</dd><dt>المادة الفعالة</dt><dd class="en">${esc(x.active_ingredient||"")}</dd><dt>الجرعة</dt><dd>${esc(x.sig_eg||"")}</dd><dt>بيتاخد ليه</dt><dd>${esc(x.purpose_eg||"")}</dd></dl>
+ ${x.moa_eg?`<div class="eg">${esc(x.moa_eg)}</div>`:ci?`<div class="eg">${ci[3]}</div>`:""}
+ ${x.reason_eg?`<p class="note">ليه قريته كده: ${esc(x.reason_eg)}</p>`:""}${x.alternatives&&x.alternatives.length?`<p class="note">احتمالات تانية: <span class="en">${x.alternatives.map(esc).join("، ")}</span></p>`:""}
+ <div style="display:flex;gap:8px;margin-top:8px"><input class="search" style="margin:0;flex:1" data-fixw="${esc(x.as_written||"")}" placeholder="لو غلط، اكتب الاسم الصح" aria-label="Correct drug name"><button class="btn alt" data-fixsave>صحّح</button></div>
+ <div class="chips" style="margin-top:10px"><a class="chip" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent((x.brand_guess||x.as_written||"")+" Egypt")}">🔎 صور العلبة</a>${ms.map(i=>`<button class="chip en" data-go="prod-${i}">${esc(DB[i][0].slice(0,32))} · ${DB[i][5]}£</button>`).join("")}</div></div>`}).join("")}
+ ${j.warnings_eg&&j.warnings_eg.length?`<div class="card rf"><h3><i style="background:var(--coral)"></i>خلي بالك</h3><ul class="b">${j.warnings_eg.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>`:""}
+ ${j.raw_lines&&j.raw_lines.length?`<details class="card"><summary style="font-weight:700;cursor:pointer">النص زي ما هو مكتوب في الروشتة</summary><ul class="b en">${j.raw_lines.map(l=>`<li>${esc(l)}</li>`).join("")}</ul></details>`:""}${j.unreadable_eg?`<p class="note">مش واضح: ${esc(j.unreadable_eg)}</p>`:""}<p class="note">القراءة دي بالذكاء الاصطناعي ومحتاجة مراجعة الصيدلي قبل أي صرف.</p>`}
+const RXSPEC={
+"Paediatrics / أطفال":"Augmentin, Megamox, Flumox, Curam, Ceporex, Duricef, Xithrone, Zithromax, Klacid, Cetal, Abimol, Brufen, Cataflam drops, Antinal, Smecta, Rehydran, Disflatyl, Simethicone, Sinecod, Mucosolvan, Bisolvon, Ivypront, Prospan, Zyrtec, Claritine, Otrivin paed, Balkis, Vi-De 3, Devarol, Septazole, Visceralgine, Spasmotal, Mycostatin, Daktarin oral gel, Kapect, Gripe water",
+"Internal medicine & GI / باطنة وهضمي":"Antodine, Nexium, Controloc, Omepral, Gaviscon, Motilium, Primperan, Buscopan, Colona, Spasmo-digestin, Librax, Duspatalin, Flagyl, Antinal, Entocid, Duphalac, Ciprofar, Amrizole, Mirazid, Antiver, Fluvermal, Hepamerz, Liverin, Eucarbon",
+"ENT / أنف وأذن وحنجرة":"Augmentin, Klacid, Xithrone, Otal, Otocalm, Otosept, Ciprocin, Maxilase, Alphintern, Clarinase, Telfast, Avamys, Nasonex, Otrivin, Afrin, Sinecod, Tantum, Betadine gargle, Hexitol, Remowax",
+"Dermatology / جلدية":"Fucidin, Fucicort, Betnovate, Diprosalic, Quadriderm, Elidel, Kenacomb, Lamisil, Canesten, Daktarin, Nizoral, Selsun, Griseovin, Itranox, Zovirax, Valtrex, Eurax, Licid, Iverzine, Contractubex, Mebo, Panthenol, Vitacid, Adapalene, Skinoren",
+"Orthopaedics & rheumatology / عظام":"Voltaren, Cataflam, Olfen, Mobic, Feldene, Celebrex, Arcoxia, Ketolac, Myolgin, Sirdalud, Neurobion, Milga, Doloneurobion, Reparil, Hemoclar, Alphintern, Ambezim, Caltrate, Joflex, Art 50, Zyloric, Colchicine",
+"Obstetrics & gynaecology / نسا وتوليد":"Folicap, Ferrotron, Haemoton, Duphaston, Progest, Prontogest, Clomid, Dalacin, Gyno-Daktarin, Flagyl, Canesten, Albothyl, Vomibreak, Treflucan, Diflucan, Cal-Mag, Omega 3, Cyclo-Progynova",
+"Neurology & psychiatry / مخ وأعصاب":"Tegretol, Depakine, Lamictal, Keppra, Neurontin, Lyrica, Cerebrolysin, Somazina, Betaserc, Tanakan, Tebonina, Neurobion, Milga, Stugeron, Sibelium, Cymbalta, Tryptizol, Quitapex, Faverin",
+"Chest / صدر":"Ventolin, Foradil, Symbicort, Seretide, Spiriva, Singulair, Montelukast, Quibron, Minophylline, Mucophylline, Farcosolvin, Bisolvon, Solupred",
+"Urology / مسالك":"Urosolvine, Uricol, Cystone, Proximol, Omnic, Ciprofar, Tavanic, Uripan, Detrusitol, Flagyl",
+"Ophthalmology / رمد":"Tobradex, Maxitrol, Hyfresh, Systane, Zaditen, Vigamox, Moxiflox, Chloramphenicol, Liquifilm, Visine, Naphcon A, Tears Guard",
+"Cardiology & diabetes / قلب وسكر":"Concor, Capoten, Ator, Lipitor, Plavix, Aspocid, Cidophage, Glucophage, Amaryl, Galvus, Januvia, Lasix, Aldactone, Lasilactone"};
+const RXMETHOD=`HOW PHARMACISTS READ EGYPTIAN PRESCRIPTIONS (follow in order):
+1. Read the doctor's specialty from the printed header or stamp first. Each clinic prescribes from roughly 150 products, so the specialty narrows every guess.
+2. Read the diagnosis if written; it halves the possibilities.
+3. Read the patient's age or weight; it decides the strength and form (children: suspensions, drops, suppositories, low strengths).
+4. Find "R/" or "Rx" and ignore it; do not merge the R into the drug name.
+5. Find the most legible word, learn how this doctor writes each letter, then apply those letter shapes to the first 2-3 letters of the other drugs.
+6. Use the strength as a key: distinctive strengths identify drugs (135 mg → Duspatalin/mebeverine, 457 → Augmentin/amoxiclav 457 suspension, 625 → amoxiclav, 1 gm vial → ceftriaxone family).
+7. Use the dosage form: tab, cap, syp/syr, susp, supp, v.supp (vaginal), oint, cr, eff, amp, vial, e.d. (eye drops), e.oint, dps (drops), nasal spray, inhaler, sachet, lotion, gel, shampoo. A product must exist in that form.
+8. Decode the directions: "1x3x5" = 1 unit, 3 times a day, for 5 days; "1x2" = 1 unit twice daily; "١٢/١" or "كل ١٢ ساعة" = every 12 h. Arabic notes: قبل الأكل، بعد الأكل، ع الريق (fasting)، صباحا ومساء، بعد الغداء، عند اللزوم (prn)، مرة يوميا، ملعقة صغيرة/كبيرة، سم = ml، نقطة، مسة (apply)، ٢ك = 2 capsules، لبوسة، حقنة عضل (IM). Latin: od, bid, tid, qid, hs, ac, pc, prn, sos, stat, I.M, I.V.
+9. Use the other drugs on the sheet to complete the regimen: an antibiotic usually comes with an analgesic/antipyretic; an NSAID with a stomach protector; a missing painkiller or protector is a likely candidate for an unreadable line.
+HANDWRITING HABITS OF EGYPTIAN DOCTORS (learned from hundreds of solved prescriptions):
+- Each drug line starts with "R/", "R", "Rx", "o.", "-", "1-" or "11-"/"111-" bullets; ignore these marks.
+- The Arabic directions are written on the line UNDER each drug; Arabic-Indic digits (١٢٣٤٥) are common.
+- A circled number or a number in brackets at the end of a line is the number of packs to dispense, not the dose.
+- Doctors write the first 3-5 letters clearly and then trail off into a flourish; trust the beginning, not the ending (e.g. "Rhum~" = Rheumafen/Rhumarene, "Ampliz~" = Ambizem).
+- Cursive capital C often looks like A or O ("Anam susp 312" was Curam 312); capital L like S; "u/n", "a/o", "e/i", "m/rn" swap often.
+- Abbreviations: "fte"/"f." = forte, "ped"/"paed" = paediatric, "ex"/"xtra" = extra, "eff" = effervescent, "e.d"/"ED" = eye drops, "v.supp" = vaginal suppository, "S.R"/"XR" = sustained release, "pt" = protect (Aspirin Protect).
+- Sometimes a generic name (Flagyl vs metronidazole) or a misspelt brand ("asperin protect", "Catiflam") is written; map it to the real product.
+Look-alike names exist (e.g. Lipoic vs Lopid): never pick a name only by shape; it must fit specialty, form, strength and the rest of the prescription.
+SAFETY CHECKS to report in warnings: two NSAIDs together (e.g. Brufen + Olfen); NSAID without stomach protection in elderly; aspirin under 16; tetracyclines/quinolones with milk, antacids, iron or calcium (separate 2 h); quinolones or tetracyclines in children or pregnancy; metoclopramide in young children; domperidone with heart disease; sedating antihistamines in neonates; ACE inhibitors in pregnancy; colchicine in pregnancy or kidney/liver disease; warfarin with NSAIDs or miconazole; sildenafil with nitrates; duplicate active ingredients across brands; dose too high for the stated age.`;
+const getFixes=()=>{try{return JSON.parse(localStorage.getItem("otc-rxfix")||"[]")}catch(e){return []}};
+function saveFix(written,brand){const f=getFixes().filter(x=>x[0]!==written);f.unshift([written,brand]);try{localStorage.setItem("otc-rxfix",JSON.stringify(f.slice(0,60)))}catch(e){}}
+const RXBSET=new Set(typeof RXB!=="undefined"?RXB:[]);
+async function readRx(file){const out=$("#rxout");out.innerHTML=`<div class="card"><p style="margin:0">بيقرا الروشتة خطوة بخطوة: التخصص، وبعدين الأدوية، وبيتأكد من كل دوا في الداتا المصرية… ممكن ياخد دقيقة.</p></div>`;
+ await loadDB();
+ const tool={name:"search_egypt_drugs",description:"Search the Egyptian drug database (25,000 registered products) by brand name or active ingredient, tolerant of misspelling. Call it for every drug: try your best reading and 1-2 alternative spellings. Products marked common:true are frequently seen on Egyptian prescriptions. Returns up to 10 matches.",inputSchema:{type:"object",properties:{query:{type:"string",description:"brand or ingredient as read, Latin or Arabic letters"}},required:["query"]},
+  execute:({query})=>{const q=String(query||"");const isAr=/[\u0600-\u06FF]/.test(q);const n=isAr?nAr(q):nLat(q.split(" ")[0]);if(!n)return[];const res=[];
+   for(let i=0;i<DB.length;i++){if(DB[i][7])continue;let s=score(IDX[i],n,isAr);if(s){if(RXBSET.has(IDX[i].w))s+=25;res.push([s,i])}}
+   const seen=new Set();return res.sort((a,b)=>b[0]-a[0]).filter(([,i])=>{const k=DB[i][0];if(seen.has(k))return false;seen.add(k);return true}).slice(0,10).map(([,i])=>({product:DB[i][0],ingredients:DB[i][2],class:DB[i][3],common:RXBSET.has(IDX[i].w)}))}};
+ const fixes=getFixes().slice(0,30);
+ const prompt=`You are an expert Egyptian community pharmacist reading a handwritten prescription for a pharmacy student. Do NOT output the patient's name.
+${RXMETHOD}
+Typical products by specialty in Egypt (priors, not limits):
+${Object.entries(RXSPEC).map(([k,v])=>"- "+k+": "+v).join("\n")}
+${typeof RXSTUDY!=="undefined"?"STUDIED CASES — 117 real handwritten Egyptian prescriptions with their verified answers. Format: specialty: Product (\"how it was actually written\"). Use them to learn this handwriting and which brands go together per specialty:\n"+RXSTUDY.join("\n")+"\nLessons from these cases: letters are often dropped from the middle or end (Farcotil~=Farcotilium, Dinit=Dinitra, Jus=Jusprin, Nevilop=Nevilob); B/P, C/A, R/K and u/n swap (Prufen=Brufen, Anam=Curam, Modunetic=Moduretic); a crossed-out line is cancelled; a circled number is the pack count, a cycle day or ampoule count; lines may start with R/, R.J, e/, 111-, *, → or ⊛; a curly bracket joins items compounded together; ED/Eyed=eye drops, dp=drops, cr=cream, amp=ampoule, supp=suppository, fte/fort=forte, pt=protect; Arabic directions under each drug give the dose (e.g. قرص ٣ مرات بعد الأكل). Always prefer a real Egyptian brand whose letter shape fits AND that fits the specialty's usual set.\n\n":""}
+${typeof RXREG!=="undefined"?"Real Egyptian prescriptions (brand sets that were prescribed together), useful for step 9:\n"+RXREG.slice(0,140).join("; "):""}
+${fixes.length?"This user's previous corrections (handwriting as read → correct product). Learn from them:\n"+fixes.map(f=>`- "${f[0]}" → ${f[1]}`).join("\n"):""}
+Work in this order: (a) read the header: specialty, diagnosis, age; (b) transcribe every line exactly as written into raw_lines; (c) for each drug call search_egypt_drugs and choose the product that fits letters, strength, form, specialty and the rest of the prescription; (d) check safety.
+Return JSON only:
+{"doctor":{"name":"","specialty":"in English","specialty_eg":"in Egyptian Arabic"},
+"patient_age":"if written",
+"diagnosis_eg":"written diagnosis, or the most likely one inferred from specialty and drugs (say it is a guess), in Egyptian Arabic",
+"raw_lines":["each line exactly as written"],
+"links_eg":"2-4 sentences in Egyptian Arabic on how the drugs work together for this condition and why this specialist chose them",
+"items":[{"as_written":"exactly as written","brand_guess":"product name from the database","alternatives":["other plausible products"],"active_ingredient":"","strength":"","form":"","sig_eg":"dose, frequency and duration explained in Egyptian Arabic","purpose_eg":"why it is prescribed here","moa_eg":"one-sentence mechanism in Egyptian Arabic with English drug terms","reason_eg":"which clues (letters, strength, form, specialty) led to this reading","confidence":0.0}],
+"warnings_eg":["safety findings in Egyptian Arabic"],
+"unreadable_eg":"parts you could not read, and what to ask the doctor"}`;
+ try{const j=await SAMPLE.json(prompt,{images:[file],modelTier:"complex",tools:[tool]});RX=j;out.innerHTML=rxHtml(j)}catch(e){out.innerHTML=`<div class="card rf"><p style="margin:0">${aiErr(e)}</p></div>`}}
+
+/* ---------- router ---------- */
+let prev=[];
+function render(){const h=(location.hash||"#home").slice(1);let html;
+ if(h==="rx")html=rxView();else if(h.startsWith("prod-"))html=V.prod(h.slice(5));else if(h.startsWith("sec-"))html=V.sec(h.slice(4));else if(h.startsWith("cond-"))html=V.cond(h.slice(5));else if(h.startsWith("drug-"))html=V.drug(h.slice(5));
+ else if(h.startsWith("game-counter"))html=counter(h.slice(13));else if(h.startsWith("game-")){html=({match,moa,use,cause,redflag}[h.slice(5)]||(()=>V.games()))()}
+ else html=(V[h]||V.home)();
+ app.innerHTML=html;app.classList.remove("view");void app.offsetWidth;app.classList.add("view");
+ [...app.children].forEach((e,i)=>{if(!e.style.getPropertyValue("--i"))e.style.setProperty("--i",Math.min(i,8))});
+ const tab=h.startsWith("drug")||h.startsWith("prod")?"drugs":h.startsWith("game")?"games":h==="review"?"review":h.startsWith("cond")||h==="library"?"library":"home";
+ document.querySelectorAll("nav.nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===tab));
+ const rf=$("#ringfg");if(rf)requestAnimationFrame(()=>requestAnimationFrame(()=>rf.style.strokeDashoffset=rf.dataset.to));
+ const dq=$("#dq");if(dq){let tm;const go=()=>doSearch(dq.value);dq.addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(go,220)});if(dbQ)go();if(!DB)loadDB()}
+ const lq=$("#lq");if(lq)lq.addEventListener("input",()=>{libQ=lq.value.trim().toLowerCase();const cs=CONDS.filter(c=>(libSec==="all"||c.s===libSec)&&(c.en+" "+c.ar+" "+(c.cz||"")).toLowerCase().includes(libQ));$("#ll").innerHTML=cs.map(condRow).join("")||`<p class="note">مفيش نتايج.</p>`;$(".cnt").textContent=cs.length+" نتيجة"});
+ if(LANG!=="en"&&SAMPLE)translatePage(LANG);
+ window.scrollTo({top:0,behavior:"instant"})}
+document.addEventListener("click",e=>{
+ const g=e.target.closest("[data-go]");if(g){const to="#"+g.dataset.go;if(to.startsWith("#cond-")&&location.hash!==to)condTab=0;if(location.hash===to)render();else location.hash=to;return}
+ if(e.target.closest("[data-back]")){history.length>1?history.back():location.hash="#home";return}
+ const t=e.target.closest("[data-tab]");if(t){condTab=+t.dataset.tab;const ind=$(".tabs .ind");ind.style.insetInlineStart=`calc(4px + ${condTab}*(100% - 8px)/3)`;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b===t));const c=C[location.hash.slice(6)];const tc=$("#tabc");const tmp=document.createElement("div");tmp.innerHTML=V.cond(c.id);tc.innerHTML=tmp.querySelector("#tabc").innerHTML;tc.classList.remove("view");void tc.offsetWidth;tc.classList.add("view");[...tc.children].forEach((e,i)=>e.style.setProperty("--i",i));if(LANG!=="en"&&SAMPLE)translatePage(LANG);return}
+ const fx=e.target.closest("[data-fixsave]");if(fx){const inp=fx.previousElementSibling;const v=inp.value.trim();if(v){saveFix(inp.dataset.fixw,v);inp.value="";toast("اتسجّل التصحيح، والقارئ هيستفيد منه المرة الجاية")}return}
+ const ad=e.target.closest("[data-aidrug]");if(ad){runAiDrug(+ad.dataset.aidrug,ad);return}
+ const lg=e.target.closest("[data-lang]");if(lg){translatePage(lg.dataset.lang);return}
+ const dbs=e.target.closest("[data-dbsearch]");if(dbs){dbQ=dbs.dataset.dbsearch;location.hash="#drugs";return}
+ const dbb=e.target.closest("[data-dbq]");if(dbb){const dq=$("#dq");dq.value=dbb.dataset.dbq;doSearch(dq.value);return}
+ const lb=e.target.closest("[data-lib]");if(lb){libSec=lb.dataset.lib;render();return}
+ const a=e.target.closest("[data-ans]");if(a)return answer(a);
+ const m=e.target.closest("[data-l],[data-r]");if(m)return matchTap(m);
+ if(e.target.closest("#show")){$("#fc").classList.add("flip");$("#rate").style.visibility="visible";return}
+ const r=e.target.closest("[data-rate]");if(r)rate(+r.dataset.rate,r)});
+document.addEventListener("change",e=>{if(e.target.id==="rxin"&&e.target.files[0]){readRx(e.target.files[0]);return}const f=e.target.closest("[data-photo]");if(f&&f.files[0])savePhoto(f.dataset.photo,f.files[0])});
+addEventListener("hashchange",render);
+addEventListener("claude:export",e=>e.detail.setRows("#app",CONDS.map(c=>({Condition:c.en,Arabic:c.ar,Section:S[c.s].en,Cause:c.cz||"",OTC:c.tx.map(i=>D[i].g).join(", ")}))));
+hud();render();
+window.V=V;window.render=render;window.addXP=addXP;
+}
+</script>
+<script src="ext.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
