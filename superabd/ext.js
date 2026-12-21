@@ -12,10 +12,10 @@ details.acc>summary small{font-weight:600;opacity:.6;display:block;font-size:12p
 details.acc>summary:after{content:"+";font-size:22px;color:var(--pri);transition:transform .25s var(--ease)}
 details.acc[open]>summary:after{transform:rotate(45deg)}
 details.acc .in{padding:0 16px 16px}
-.kv{margin:10px 0}.kv h4{margin:0 0 4px;font-size:13px;color:var(--pri)}.kv p{margin:0;line-height:1.7}
-.cls{border-inline-start:4px solid var(--mint);padding:8px 12px;margin:10px 0;background:rgba(47,212,160,.07);border-radius:10px}
-.cls b{display:block}.cls .ex{font-size:13px;opacity:.75;direction:ltr;text-align:left}
-.cls div{margin-top:4px;line-height:1.65}
+.xkv{margin:12px 0;display:block}.xkv h4{margin:0 0 4px;font-size:13px;color:var(--pri)}.xkv p{margin:0;line-height:1.7}
+.xcls{border-inline-start:4px solid var(--mint);padding:8px 12px;margin:10px 0;background:rgba(47,212,160,.07);border-radius:10px}
+.xcls b{display:block}.xcls .ex{font-size:13px;opacity:.75;direction:ltr;text-align:left}
+.xcls div{margin-top:4px;line-height:1.65}
 .pill{display:inline-block;background:rgba(47,212,160,.14);border-radius:99px;padding:3px 10px;margin:2px;font-size:13px}
 .redx{border-inline-start:4px solid var(--coral);background:rgba(255,106,77,.08);padding:8px 12px;border-radius:10px;margin-top:10px}
 .calc label{display:block;font-weight:700;margin:10px 0 4px}.calc input,.calc select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg,#fff);font:inherit}
@@ -23,6 +23,9 @@ details.acc .in{padding:0 16px 16px}
 .flip{cursor:pointer}.flip .ans{display:none}.flip.open .ans{display:block;animation:in .35s var(--ease)}
 .fz td,.fz th{padding:8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:start}.fz{width:100%;border-collapse:collapse;font-size:14px}
 
+.aisteps{display:flex;flex-direction:column;gap:8px}.aisteps span{opacity:.35;transition:opacity .4s,transform .4s var(--ease)}.aisteps span.on{opacity:1;transform:translateX(-4px);font-weight:700}
+.aibar{height:6px;border-radius:9px;background:rgba(47,212,160,.15);overflow:hidden;margin-top:12px}.aibar i{display:block;height:100%;width:40%;border-radius:9px;background:var(--mint);animation:aib 1.3s ease-in-out infinite}
+@keyframes aib{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
 @keyframes acc{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes rip{to{transform:scale(4);opacity:0}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(47,212,160,.35)}50%{box-shadow:0 0 0 8px rgba(47,212,160,0)}}
@@ -68,9 +71,9 @@ const bind=(id,k,rerender)=>{const el=document.getElementById(id);if(!el)return;
 
 // counter cases
 const caseHtml=c=>`<details class="acc"><summary><span>${e(c.t)}<small>«${e(c.c)}»</small></span></summary><div class="in">
- <div class="kv"><h4>اسأل</h4><ul class="b">${c.ask.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>
- <div class="kv"><h4>اصرف / اقترح</h4><ul class="b">${c.rx.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>
- <div class="kv"><h4>نصيحة</h4><p>${e(c.tip)}</p></div>
+ <div class="xkv"><h4>اسأل</h4><ul class="b">${c.ask.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>
+ <div class="xkv"><h4>اصرف / اقترح</h4><ul class="b">${c.rx.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>
+ <div class="xkv"><h4>نصيحة</h4><p>${e(c.tip)}</p></div>
  ${c.ref&&c.ref!=="—"?`<div class="redx"><b>حوّل لو:</b> ${e(c.ref)}</div>`:""}</div></details>`;
 const casesList=()=>filt(CASES,"cases",c=>c.t+c.c+c.rx.join()+c.sec).map(caseHtml).join("")||`<p class="note">مفيش نتايج.</p>`;
 V.cases=()=>`${back}<div class="h2">حالات الكاونتر <small>${CASES.length}</small></div>${srch("xq-cases","دوّر بالشكوى أو الدوا",q.cases)}<div id="xq-cases-r">${casesList()}</div><p class="note">مكتوبة بأسلوبنا من ملازم الـ OTC اللي اتبعتت، ومتراجعة على المراجع المعتمدة. اللي عليه Rx محتاج روشتة.</p>`;
@@ -81,11 +84,11 @@ V.brands=()=>`${back}<div class="h2">الأسماء التجارية في الس
 
 // chronic
 const chHtml=k=>`<details class="acc"><summary><span>${e(k.ar)}<small>${e(k.t)}</small></span></summary><div class="in">
- <div class="kv"><h4>يعني إيه؟</h4><p>${e(k.what)}</p></div><div class="kv"><h4>بيحصل ليه؟</h4><p>${e(k.why)}</p></div>
- <div class="kv"><h4>الأعراض</h4><p>${e(k.sx)}</p></div><div class="kv"><h4>الهدف من العلاج</h4><p>${e(k.goal)}</p></div>
- ${k.life&&k.life!=="—"?`<div class="kv"><h4>من غير أدوية</h4><p>${e(k.life)}</p></div>`:""}
- <div class="kv"><h4>الأدوية بتعمل إيه</h4>${k.cls.map(d=>`<div class="cls"><b>${e(d.c)}</b>${d.ex&&d.ex!=="—"?`<div class="ex">${e(d.ex)}</div>`:""}${d.moa&&d.moa!=="—"?`<div>⚙️ ${e(d.moa)}</div>`:""}${d.se&&d.se!=="—"?`<div>⚠️ ${e(d.se)}</div>`:""}${d.tip&&d.tip!=="—"?`<div>💬 ${e(d.tip)}</div>`:""}</div>`).join("")}</div>
- ${k.counter&&k.counter!=="—"?`<div class="kv"><h4>دورك في الصيدلية</h4><p>${e(k.counter)}</p></div>`:""}
+ <div class="xkv"><h4>يعني إيه؟</h4><p>${e(k.what)}</p></div><div class="xkv"><h4>بيحصل ليه؟</h4><p>${e(k.why)}</p></div>
+ <div class="xkv"><h4>الأعراض</h4><p>${e(k.sx)}</p></div><div class="xkv"><h4>الهدف من العلاج</h4><p>${e(k.goal)}</p></div>
+ ${k.life&&k.life!=="—"?`<div class="xkv"><h4>من غير أدوية</h4><p>${e(k.life)}</p></div>`:""}
+ <div class="xkv"><h4>الأدوية بتعمل إيه</h4>${k.cls.map(d=>`<div class="xcls"><b>${e(d.c)}</b>${d.ex&&d.ex!=="—"?`<div class="ex">${e(d.ex)}</div>`:""}${d.moa&&d.moa!=="—"?`<div>⚙️ ${e(d.moa)}</div>`:""}${d.se&&d.se!=="—"?`<div>⚠️ ${e(d.se)}</div>`:""}${d.tip&&d.tip!=="—"?`<div>💬 ${e(d.tip)}</div>`:""}</div>`).join("")}</div>
+ ${k.counter&&k.counter!=="—"?`<div class="xkv"><h4>دورك في الصيدلية</h4><p>${e(k.counter)}</p></div>`:""}
  ${k.red&&k.red!=="—"?`<div class="redx"><b>طوارئ:</b> ${e(k.red)}</div>`:""}</div></details>`;
 const chList=()=>filt(CH,"chronic",k=>k.t+k.ar+k.cls.map(d=>d.c+d.ex).join()).map(chHtml).join("")||`<p class="note">مفيش نتايج.</p>`;
 V.chronic=()=>`${back}<div class="h2">الأمراض المزمنة <small>${CH.length}</small></div>${srch("xq-chronic","ضغط، سكر، Concor...",q.chronic)}<div id="xq-chronic-r">${chList()}</div><p class="note">للتعليم؛ تغيير أدوية الأمراض المزمنة قرار الدكتور.</p>`;
@@ -93,12 +96,12 @@ V.chronic=()=>`${back}<div class="h2">الأمراض المزمنة <small>${CH.
 // encyclopedia
 const encList=()=>{const xs=filt(ENC,"enc",x=>x.en+x.ar+x.g+x.what);const gs=[...new Set(xs.map(x=>x.g))];
  return gs.map(g=>`<div class="h2" style="font-size:18px">${e(g)}</div>`+xs.filter(x=>x.g===g).map(x=>`<details class="acc"><summary><span>${e(x.ar)}<small>${e(x.en)}</small></span></summary><div class="in">
- <div class="kv"><h4>يعني إيه؟</h4><p>${e(x.what)}</p></div>${x.sx!=="—"?`<div class="kv"><h4>الأعراض</h4><p>${e(x.sx)}</p></div>`:""}${x.dx!=="—"?`<div class="kv"><h4>التشخيص</h4><p>${e(x.dx)}</p></div>`:""}<div class="kv"><h4>العلاج بيتم إزاي</h4><p>${e(x.tx)}</p></div></div></details>`).join("")).join("")||`<p class="note">مفيش نتايج.</p>`};
+ <div class="xkv"><h4>يعني إيه؟</h4><p>${e(x.what)}</p></div>${x.sx!=="—"?`<div class="xkv"><h4>الأعراض</h4><p>${e(x.sx)}</p></div>`:""}${x.dx!=="—"?`<div class="xkv"><h4>التشخيص</h4><p>${e(x.dx)}</p></div>`:""}<div class="xkv"><h4>العلاج بيتم إزاي</h4><p>${e(x.tx)}</p></div></div></details>`).join("")).join("")||`<p class="note">مفيش نتايج.</p>`};
 V.enc=()=>`${back}<div class="h2">موسوعة الأمراض <small>ثقافة عامة بعيد عن الـ OTC</small></div>${srch("xq-enc","دوّر: درن، جلطة، ثلاسيميا...",q.enc)}<div id="xq-enc-r">${encList()}</div><p class="note">ثقافة طبية عامة؛ العلاج الفعلي بيحدده الدكتور.</p>`;
 
 // pregnancy
 V.preg=()=>`${back}<div class="h2">الحمل والرضاعة</div><div class="card"><h3><i></i>قواعد عامة</h3><ul class="b">${PREG_RULES.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>
- ${PREG.map(p=>`<details class="acc"><summary><span>${e(p[0])}</span></summary><div class="in"><div class="kv"><h4>✅ أول اختيار</h4><p>${e(p[1])}</p></div><div class="kv"><h4>👍 ممكن كمان</h4><p>${e(p[2])}</p></div>${PREG_BR[p[0]]?`<div class="kv"><h4>🏷️ في السوق المصري</h4><p>${e(PREG_BR[p[0]])}</p></div>`:""}${p[3]!=="—"?`<div class="redx"><b>⛔ تجنّب:</b> ${e(p[3])}</div>`:""}${p[4]!=="—"?`<p class="note">${e(p[4])}</p>`:""}</div></details>`).join("")}
+ ${PREG.map(p=>`<details class="acc"><summary><span>${e(p[0])}</span></summary><div class="in"><div class="xkv"><h4>✅ أول اختيار</h4><p>${e(p[1])}</p></div><div class="xkv"><h4>👍 ممكن كمان</h4><p>${e(p[2])}</p></div>${PREG_BR[p[0]]?`<div class="xkv"><h4>🏷️ في السوق المصري</h4><p>${e(PREG_BR[p[0]])}</p></div>`:""}${p[3]!=="—"?`<div class="redx"><b>⛔ تجنّب:</b> ${e(p[3])}</div>`:""}${p[4]!=="—"?`<p class="note">${e(p[4])}</p>`:""}</div></details>`).join("")}
  <p class="note">في الحمل أي دوا بيتأكد مع الدكتور أو الصيدلي. التصنيفات القديمة A/B/C/D/X اتلغت رسميًا وبقى الاعتماد على تفاصيل النشرة.</p>`;
 
 // fridge
@@ -107,10 +110,10 @@ V.fridge=()=>`${back}<div class="h2">أدوية التلاجة <small>2-8°م</s
  <div class="card"><h3><i></i>قواعد</h3><ul class="b"><li>التلاجة 2-8° مش الفريزر؛ اللي اتجمد يترمي.</li><li>ما تحطش الدوا في باب التلاجة ولا لازق في الحيطة الورانية.</li><li>ترمومتر وسجل حرارة يومي؛ لو الكهربا قطعت سجّل المدة.</li><li>في التوصيل: شنطة تبريد من غير ما التلج يلمس العلبة.</li></ul></div>`;
 
 // red flags quiz
-V.er=()=>`${back}<div class="h2">حالات خطيرة <small>دوس على الحالة تشوف الإجابة</small></div>${ER.map((r,i)=>`<div class="card flip" data-flip="${i}"><p style="margin:0;font-weight:700">🧑 ${e(r[0])}</p><div class="ans"><div class="kv"><h4>غالبًا</h4><p class="en" style="direction:ltr;text-align:left">${e(r[1])}</p></div>${r[2]!=="—"?`<div class="kv"><h4>درس للصيدلي</h4><p>${e(r[2])}</p></div>`:""}<div class="redx">حوّل فورًا — ما تحاولش تعالج في الصيدلية.</div></div></div>`).join("")}<p class="note">الأفكار من كتاب 100 Cases in Acute Medicine، متلخصة بزاوية الصيدلي.</p>`;
+V.er=()=>`${back}<div class="h2">حالات خطيرة <small>دوس على الحالة تشوف الإجابة</small></div>${ER.map((r,i)=>`<div class="card flip" data-flip="${i}"><p style="margin:0;font-weight:700">🧑 ${e(r[0])}</p><div class="ans"><div class="xkv"><h4>غالبًا</h4><p class="en" style="direction:ltr;text-align:left">${e(r[1])}</p></div>${r[2]!=="—"?`<div class="xkv"><h4>درس للصيدلي</h4><p>${e(r[2])}</p></div>`:""}<div class="redx">حوّل فورًا — ما تحاولش تعالج في الصيدلية.</div></div></div>`).join("")}<p class="note">الأفكار من كتاب 100 Cases in Acute Medicine، متلخصة بزاوية الصيدلي.</p>`;
 
 // ddx
-const ddxList=()=>filt(DDX,"ddx",d=>d.join(" ")).map(d=>`<div class="card"><h3><i></i><span class="en">${e(d[0])}</span></h3>${d[1]!=="—"?`<div class="kv"><h4>الشائع</h4><p>${e(d[1])}</p></div>`:""}<div class="redx"><b>🚩 علامات خطر:</b> ${e(d[2])}</div></div>`).join("");
+const ddxList=()=>filt(DDX,"ddx",d=>d.join(" ")).map(d=>`<div class="card"><h3><i></i><span class="en">${e(d[0])}</span></h3>${d[1]!=="—"?`<div class="xkv"><h4>الشائع</h4><p>${e(d[1])}</p></div>`:""}<div class="redx"><b>🚩 علامات خطر:</b> ${e(d[2])}</div></div>`).join("");
 V.ddx=()=>`${back}<div class="h2">التشخيص التفريقي <small>العرض ده ممكن يكون إيه؟</small></div>${srch("xq-ddx","Headache، كحة، دوخة...",q.ddx)}<div id="xq-ddx-r">${ddxList()}</div><p class="note">مستوحى من Differential Diagnosis (common vs rare) — نسخة الملف كانت ناقصة/تالفة فاتقرا الجزء الأول بس.</p>`;
 
 
@@ -134,12 +137,12 @@ document.addEventListener("click",async ev=>{
  if(ev.target.id==="gkdel"){gemKey.set("");window.reloadAI&&reloadAI();render()}});
 // vitamins
 const vitList=()=>filt(VIT,"vit",v=>v.join(" ")).map(v=>`<details class="acc"><summary><span>${e(v[1])}<small>${e(v[0])}</small></span></summary><div class="in">
- <div class="kv"><h4>بيعمل إيه</h4><p>${e(v[2])}</p></div>${v[3]!=="—"?`<div class="kv"><h4>مصادره في الأكل</h4><p>${e(v[3])}</p></div>`:""}
- ${v[4]!=="—"?`<div class="kv"><h4>أعراض النقص</h4><p>${e(v[4])}</p></div>`:""}${v[5]!=="—"?`<div class="redx"><b>الزيادة:</b> ${e(v[5])}</div>`:""}
- ${v[6]!=="—"?`<div class="kv"><h4>الاحتياج اليومي للكبار</h4><p>${e(v[6])}</p></div>`:""}<div class="kv"><h4>🏷️ في السوق</h4><p>${e(v[7])}</p></div>${v[8]!=="—"?`<p class="note">💬 ${e(v[8])}</p>`:""}</div></details>`).join("")||`<p class="note">مفيش نتايج.</p>`;
+ <div class="xkv"><h4>بيعمل إيه</h4><p>${e(v[2])}</p></div>${v[3]!=="—"?`<div class="xkv"><h4>مصادره في الأكل</h4><p>${e(v[3])}</p></div>`:""}
+ ${v[4]!=="—"?`<div class="xkv"><h4>أعراض النقص</h4><p>${e(v[4])}</p></div>`:""}${v[5]!=="—"?`<div class="redx"><b>الزيادة:</b> ${e(v[5])}</div>`:""}
+ ${v[6]!=="—"?`<div class="xkv"><h4>الاحتياج اليومي للكبار</h4><p>${e(v[6])}</p></div>`:""}<div class="xkv"><h4>🏷️ في السوق</h4><p>${e(v[7])}</p></div>${v[8]!=="—"?`<p class="note">💬 ${e(v[8])}</p>`:""}</div></details>`).join("")||`<p class="note">مفيش نتايج.</p>`;
 V.vit=()=>`${back}<div class="h2">الفيتامينات والمعادن <small>${VIT.length}</small></div><div class="card"><h3><i></i>قواعد</h3><ul class="b">${VIT_RULES.map(x=>`<li>${e(x)}</li>`).join("")}</ul></div>${srch("xq-vit","B12، حديد، تساقط شعر...",q.vit)}<div id="xq-vit-r">${vitList()}</div>`;
 // labs
-const labList=()=>filt(LABS,"labs",l=>l.join(" ")).map(l=>`<details class="acc"><summary><span>${e(l[0])}</span></summary><div class="in">${l[1]!=="—"?`<div class="kv"><h4>القيم</h4><p style="direction:ltr;text-align:left">${e(l[1])}</p></div>`:""}<div class="kv"><h4>إمتى تطلبه / تنصح بيه</h4><p>${e(l[2])}</p></div>${l[3]!=="—"?`<p class="note">💬 ${e(l[3])}</p>`:""}</div></details>`).join("");
+const labList=()=>filt(LABS,"labs",l=>l.join(" ")).map(l=>`<details class="acc"><summary><span>${e(l[0])}</span></summary><div class="in">${l[1]!=="—"?`<div class="xkv"><h4>القيم</h4><p style="direction:ltr;text-align:left">${e(l[1])}</p></div>`:""}<div class="xkv"><h4>إمتى تطلبه / تنصح بيه</h4><p>${e(l[2])}</p></div>${l[3]!=="—"?`<p class="note">💬 ${e(l[3])}</p>`:""}</div></details>`).join("");
 const symList=()=>filt(SYM2LAB,"labs",s=>s.join(" ")).map(s=>`<div class="row" style="display:block"><b>${e(s[0])}</b><div style="opacity:.8;margin-top:4px">🧪 ${e(s[1])}</div></div>`).join("");
 V.labs=()=>`${back}<div class="h2">التحاليل <small>العرض ده محتاج تحلل إيه؟</small></div>${srch("xq-labs","تعب، تنميل، TSH...",q.labs)}<div id="xq-labs-r"><div class="list">${symList()}</div><div class="h2" style="font-size:18px">التحاليل نفسها</div>${labList()}</div><p class="note">القيم الطبيعية بتختلف بين المعامل — المرجع هو الرقم المكتوب جنب النتيجة في التقرير.</p>`;
 // tips
