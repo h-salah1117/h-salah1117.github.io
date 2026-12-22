@@ -518,7 +518,10 @@ async function shrinkImg(f,max=1600){try{const bm=await createImageBitmap(f);con
 async function readRx(file){const out=$("#rxout");const deep=(()=>{try{return localStorage.getItem("otc-rxdeep")==="1"}catch(e){return false}})();const t0=Date.now();
  out.innerHTML=`<div class="card aiwait"><div class="aisteps"><span class="on">📷 بيجهّز الصورة</span><span>🩺 بيعرف التخصص</span><span>💊 بيقرا الأدوية</span><span>🔎 بيطابق مع الداتا المصرية</span></div><div class="aibar"><i></i></div><p class="note" style="margin:8px 0 0">${deep?"وضع التدقيق: أبطأ وأدق":"الوضع السريع"} · <b id="aitm">0</b> ثانية</p></div>`;
  const tmr=setInterval(()=>{const el=$("#aitm");if(!el){clearInterval(tmr);return}const s=Math.round((Date.now()-t0)/1000);el.textContent=s;const st=[...document.querySelectorAll(".aisteps span")];st.forEach((x,i)=>x.classList.toggle("on",s>=[0,2,6,12][i]))},500);
- file=await shrinkImg(file);
+ file=await shrinkImg(file,deep?1600:1100);
+ const t1=Date.now();let aiDone=false;
+ /* instant preview from the phone while the AI works */
+ if(!deep&&window.rxLocalRead)window.rxLocalRead(file).then(lj=>{if(aiDone||!lj||!(lj.items||[]).length)return;const o=$("#rxout");if(!o||!o.querySelector(".aiwait"))return;o.querySelector(".aiwait").insertAdjacentHTML("afterend",`<div class="card" id="rxprev" style="border:2px dashed var(--line)"><p class="note" style="margin:0 0 6px">⚡ قراءة سريعة من الفون (تقريبية) — الذكاء الاصطناعي لسه بيكمل:</p><div class="chips">${lj.items.slice(0,8).map(x=>`<span class="chip en">${esc(x.brand_guess)}</span>`).join("")}</div></div>`)}).catch(()=>{});
  await loadDB();
  const tool={name:"search_egypt_drugs",description:"Search the Egyptian drug database (25,000 registered products) by brand name or active ingredient, tolerant of misspelling. Call it for every drug: try your best reading and 1-2 alternative spellings. Products marked common:true are frequently seen on Egyptian prescriptions. Returns up to 10 matches.",inputSchema:{type:"object",properties:{query:{type:"string",description:"brand or ingredient as read, Latin or Arabic letters"}},required:["query"]},
   execute:({query})=>{const q=String(query||"");const isAr=/[\u0600-\u06FF]/.test(q);const n=isAr?nAr(q):nLat(q.split(" ")[0]);if(!n)return[];const res=[];
@@ -542,7 +545,14 @@ Return JSON only:
 "items":[{"as_written":"exactly as written","brand_guess":"product name from the database","alternatives":["other plausible products"],"active_ingredient":"","strength":"","form":"","sig_eg":"dose, frequency and duration explained in Egyptian Arabic","purpose_eg":"why it is prescribed here","moa_eg":"one-sentence mechanism in Egyptian Arabic with English drug terms","reason_eg":"which clues (letters, strength, form, specialty) led to this reading","confidence":0.0}],
 "warnings_eg":["safety findings in Egyptian Arabic"],
 "unreadable_eg":"parts you could not read, and what to ask the doctor"}`;
- try{const j=await SAMPLE.json(deep?prompt:prompt+"\n\nFAST MODE: the search tool is not available. Do not wait for it; give your best brand_guess and 2 alternatives for each drug — the app matches them to the database.",{images:[file],modelTier:"complex",tools:deep?[tool]:[]});RX=j;try{window.onRxDone&&window.onRxDone(j)}catch(_){}out.innerHTML=rxHtml(j)+(window.aiStatus&&aiStatus.last?`<p class="note" style="text-align:center">اتقرت بـ ${esc(aiStatus.last)} في ${Math.round((Date.now()-t0)/1000)} ثانية</p>`:"")}catch(e){out.innerHTML=`<div class="card rf"><p style="margin:0">${aiErr(e)}</p></div>`+(window.rxFailHtml?window.rxFailHtml(e):"")}clearInterval(tmr)}
+
+ const fastPrompt=`You are an expert Egyptian community pharmacist. Read this handwritten Egyptian prescription quickly. Do NOT output the patient's name.
+Tips: read the doctor's specialty from the header first. Doctors drop letters and B/P, C/A, R/K, u/n look alike. Pick a real Egyptian brand that fits the letter shape, strength, form and the specialty. Arabic text under a drug is its dose. A crossed-out line is cancelled.
+Common brands by specialty: ${Object.entries(RXSPEC).map(([k,v])=>k.split(" /")[0]+": "+v.split(", ").slice(0,25).join(", ")).join(" | ")}
+${fixes.length?"This user's corrections (as written → correct): "+fixes.slice(0,15).map(f=>f[0]+"→"+f[1]).join("; "):""}
+Return compact JSON only, short strings:
+{"doctor":{"name":"","specialty":"","specialty_eg":"in Egyptian Arabic"},"diagnosis_eg":"short guess in Egyptian Arabic","items":[{"as_written":"","brand_guess":"Egyptian brand","alternatives":["",""],"active_ingredient":"","strength":"","form":"","sig_eg":"short dose in Egyptian Arabic","purpose_eg":"few words in Egyptian Arabic","confidence":0.0}],"warnings_eg":["only real safety issues"]}`;
+ try{const j=await SAMPLE.json(deep?prompt:fastPrompt,deep?{images:[file],modelTier:"complex",tools:[tool]}:{images:[file],tools:[],fast:true});aiDone=true;RX=j;try{window.onRxDone&&window.onRxDone(j)}catch(_){}out.innerHTML=rxHtml(j)+(window.aiStatus&&aiStatus.last?`<p class="note" style="text-align:center">اتقرت بـ ${esc(aiStatus.last)} في ${Math.round((Date.now()-t1)/1000)} ثانية</p>`:"")}catch(e){aiDone=true;out.innerHTML=`<div class="card rf"><p style="margin:0">${aiErr(e)}</p></div>`+(window.rxFailHtml?window.rxFailHtml(e):"")}clearInterval(tmr)}
 
 /* ---------- router ---------- */
 let prev=[];

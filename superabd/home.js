@@ -19,9 +19,9 @@ const css=document.createElement("style");css.textContent=`
 .lst{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .lr{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:12px 14px;text-align:start;color:var(--ink);border-top:1px solid var(--line)}
 .lr:first-child{border-top:0}.lr .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--mintbg,rgba(57,214,166,.14));flex:none}
-.lr .t{flex:1;min-width:0}.lr b{display:block;font-size:15px}.lr small{opacity:.65;font-size:12px}
+.lr{min-height:0!important;line-height:1.35}.lr .t{flex:1;min-width:0}.lr b{display:block;font-size:15px}.lr small{display:block}.lr small{opacity:.65;font-size:12px}
 .lr .pc{font-size:12px;font-weight:700;opacity:.75}.lr .ch{opacity:.35;font-size:18px}
-.lgrp{font-size:13px;font-weight:700;opacity:.6;margin:16px 4px 8px}`;document.head.appendChild(css);
+.lgrp{font-size:17px;font-weight:800;margin:22px 4px 10px}`;document.head.appendChild(css);
 
 const P=()=>{try{return JSON.parse(localStorage.getItem("otc-progress")||"{}").done||{}}catch(_){return{}}};
 const doneIn=k=>Object.keys(P()).filter(x=>x.startsWith(k+":")).length;
@@ -34,7 +34,7 @@ const TABS=[["ch","📖 الفصول"],["counter","⚕️ الكاونتر"],["d
 let tab=(()=>{try{return localStorage.getItem("otc-htab")||"ch"}catch(_){return"ch"}})();
 
 const row=([k,ic,t,sub,tot])=>{const n=tot?tot():0,d=tot?doneIn(k):0;
- return `<button class="lr" data-go="${k}"><span class="ic">${ic}</span><span class="t"><b>${t}</b><small>${n?n+" · ":""}${sub}</small></span>${n?`<span class="pc">${pct(d,n)}%</span>`:""}<span class="ch">‹</span></button>`};
+ return `<button class="lr" data-go="${k}"><span class="ic">${ic}</span><span class="t"><b>${t}</b><small>${n?n+" · ":""}${sub}</small></span>${n&&d?`<span class="pc">${pct(d,n)}%</span>`:""}<span class="ch">‹</span></button>`};
 function chapters(){const done=P();return `<div class="secs2">${SECTIONS.map(s=>{const cs=CONDS.filter(c=>c.s===s.id),d=cs.filter(c=>done["c:"+c.id]).length;
  const art=(document.querySelector(`.sec[data-go="sec-${s.id}"] svg`)||{}).outerHTML||"";
  return `<button class="sc2" data-go="sec-${s.id}" style="background:${s.c}">${art}<span class="t"><b>${s.ar}</b><small>${cs.length} حالة${d?` · ${pct(d,cs.length)}%`:""}</small><div class="pb"><i style="width:${pct(d,cs.length)}%"></i></div></span></button>`}).join("")}</div>`}
@@ -48,20 +48,23 @@ V.home=function(){const h=_home();const hero=h.slice(0,h.indexOf("</section>")+1
  /* hidden copy of the old chapter art, so the compact cards can reuse the drawings */
  const art=(h.match(/<div class="secs"[\s\S]*?<\/div>\s*<div class="h2"/)||[""])[0].replace(/<div class="h2"$/,"");
  return `${hero}
- <div class="qa4" style="--i:1;margin-top:14px">
+ <div class="h2" style="--i:1;margin-top:18px">📖 الفصول <small>${d} من ${tot} درس (${pct(d,tot)}%)</small></div>
+ ${next?`<div class="card cont" id="allpg" style="--i:1;margin-bottom:12px"><div class="tx"><small class="note">الدرس اللي عليه الدور</small><b>${e(next.ar)}</b><div class="pgb" style="margin-top:8px"><i style="width:${pct(d,tot)}%"></i></div></div><button class="btn go" data-go="cond-${next.id}">كمّل ›</button></div>`:`<div id="allpg"></div>`}
+ <div id="hpanel" style="--i:2">${chapters()}</div>
+ <div class="lgrp" style="--i:3">⚕️ الكاونتر</div><div class="lst" style="--i:3">${GROUPS.counter.map(row).join("")}</div>
+ <div class="lgrp" style="--i:4">💊 الأدوية</div><div class="lst" style="--i:4">${GROUPS.drugs.map(row).join("")}</div>
+ <div class="lgrp" style="--i:4">🩺 الأمراض</div><div class="lst" style="--i:4">${GROUPS.dis.map(row).join("")}</div>
+ <div class="lgrp" style="--i:5">🧰 أدوات</div>
+ <div class="qa4" style="--i:5">
   <button data-go="rx"><span class="ic">📷</span>قارئ الروشتة</button>
   <button data-go="game-counter"><span class="ic">⚕️</span>شيفت</button>
   <button data-go="review"><span class="ic">🔁</span>مراجعة${+due?`<span class="bd">${due}</span>`:""}</button>
   <button data-go="ai"><span class="ic">✨</span>ذكاء اصطناعي</button></div>
- <div class="card" id="allpg" style="--i:2;margin-top:14px"><div class="cont"><div class="tx"><small class="note">تقدّمك · ${d} من ${tot} (${pct(d,tot)}%)</small>${next?`<b>كمّل: ${e(next.ar)}</b>`:"<b>خلصت كل الدروس 🎉</b>"}</div>${next?`<button class="btn go" data-go="cond-${next.id}">كمّل ›</button>`:""}</div>
- <div class="pgb" style="margin-top:10px"><i style="width:${pct(d,tot)}%"></i></div></div>
- <div class="htabs" style="--i:3;margin-top:16px" role="tablist">${TABS.map(([k,l])=>`<button role="tab" data-htab="${k}" class="${k===tab?"on":""}" aria-selected="${k===tab}">${l}</button>`).join("")}</div>
- <div class="hpanel" id="hpanel">${panel()}</div>
  <div hidden id="hart">${art}</div>
  <p class="note" style="--i:5;margin-top:16px">للتعليم بس. الأسماء التجارية والأسعار من داتاسيت الأدوية المصرية (منتصف 2026)، واتأكد من حالة الـ OTC على قوايم هيئة الدواء.</p>`};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-htab]");if(!b)return;tab=b.dataset.htab;try{localStorage.setItem("otc-htab",tab)}catch(_){}
  document.querySelectorAll("[data-htab]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});const p=document.getElementById("hpanel");if(p){p.innerHTML=panel();p.style.animation="none";p.offsetHeight;p.style.animation=""}});
 /* chapter art lives in the hidden copy; fill the compact cards once the page is on screen */
-new MutationObserver(()=>{const p=document.getElementById("hpanel");if(p&&tab==="ch"&&!p.dataset.art&&document.getElementById("hart")){p.dataset.art=1;p.innerHTML=panel()}}).observe(document.getElementById("app"),{childList:true});
+new MutationObserver(()=>{const p=document.getElementById("hpanel");if(p&&!p.dataset.art&&document.getElementById("hart")){p.dataset.art=1;p.innerHTML=chapters()}}).observe(document.getElementById("app"),{childList:true});
 if(!location.hash||location.hash==="#home")render();
 })();

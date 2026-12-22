@@ -13,7 +13,8 @@ const anyKey=()=>!!(window.gemKey.get()||window.groqKey.get()||window.orKey.get(
 const err=(code,msg,extra)=>Object.assign(new Error(msg||code),{code},extra||{});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* every network call has a time limit, so a stuck model never freezes the reader */
-async function tfetch(url,opt={},ms=40000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+let TMO=40000;
+async function tfetch(url,opt={},ms=TMO){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
  try{return await fetch(url,Object.assign({},opt,{signal:c.signal}))}catch(e){if(e&&e.name==="AbortError")throw err("model_fail","timeout",{wait:9e4});if(!navigator.onLine)throw err("offline");throw err("model_fail",String(e&&e.message||e).slice(0,120),{wait:3e4})}finally{clearTimeout(t)}}
 const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(f)});
 const parseJSON=t=>{t=String(t||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"");
@@ -115,10 +116,11 @@ function matchWords(text){const D=dict();let fixes=[];try{fixes=JSON.parse(local
   const lim=bt===0?(w.length>6?2:1):(w.length>7?1:0);if(best&&bd<=lim&&!hits.some(h=>h.b===best))hits.push({w,b:best,d:bd,t:bt})}
  const co=coMap();for(const h of hits){h.co=hits.filter(o=>o!==h&&co.get(h.b)&&co.get(h.b).has(o.b)).length}
  return hits.sort((a,b)=>(a.t-b.t)||(b.co-a.co)||(a.d-b.d)).slice(0,12)}
-async function ocrText(img){const W=await getWorker();const out=[];
- try{const en=await window.rxEnhance(img);await W.setParameters({tessedit_pageseg_mode:"11"});out.push(((await W.recognize(en)).data||{}).text||"")}catch(e){}
- try{await W.setParameters({tessedit_pageseg_mode:"3"});out.push(((await W.recognize(img)).data||{}).text||"")}catch(e){}
- return out.join("\n")}
+const ocrMemo=new WeakMap();
+function ocrText(img){if(ocrMemo.has(img))return ocrMemo.get(img);const p=(async()=>{const W=await getWorker();
+ const en=await window.rxEnhance(img,{max:1600});await W.setParameters({tessedit_pageseg_mode:"11"});return ((await W.recognize(en)).data||{}).text||""})();
+ ocrMemo.set(img,p);p.catch(()=>ocrMemo.delete(img));return p}
+window.rxWarmOCR=()=>{getWorker().catch(()=>{})};
 function localJSON(text,hits,note){const items=hits.map(h=>({as_written:h.w,brand_guess:h.b,alternatives:[],active_ingredient:"",strength:"",form:"",sig_eg:"",purpose_eg:"",moa_eg:"",reason_eg:h.t===-1?"اتعرف من تصحيح انت عملته قبل كده":h.co?"اتقرا على الجهاز، وبيتكتب عادةً مع دوا تاني في نفس الروشتة":"اتقرا على الجهاز من غير ذكاء اصطناعي",confidence:h.t===-1?0.8:Math.min(0.65,(h.d===0?0.5:0.3)+(h.co?0.15:0))}));
  return{doctor:{name:"",specialty:"",specialty_eg:"مش متحدد (قراءة على الجهاز)"},diagnosis_eg:"",raw_lines:text.split("\n").map(x=>x.trim()).filter(x=>x.length>2).slice(0,25),links_eg:"",items,
   warnings_eg:[note||"دي قراءة تقريبية على الجهاز لأن خدمات الذكاء الاصطناعي المجانية مش متاحة دلوقتي — اتأكد من كل اسم بنفسك."],unreadable_eg:items.length?"":"ما لقيتش أسماء أدوية واضحة. جرّب «قص» جزء الأدوية بس، أو «اكتبها بإيدك»، أو «ابعتها لتطبيق ذكاء اصطناعي».",_local:true}}
@@ -147,11 +149,21 @@ async function tryProviders(prompt,imgs,kind){let lastErr=null;
    if(badKeys.has(pr.id))break}}
  throw lastErr||err(anyKey()?"rate_limited":"no_key")}
 
+/* ---------- fast race: the quickest model of every key at the same time, first good answer wins ---------- */
+const FASTPICK={g:m=>m.find(x=>/flash-lite/.test(x))||m.find(x=>/flash/.test(x))||m[0],q:m=>m[0],o:m=>m[0],m:m=>m[0]};
+async function race(prompt,imgs){const live=P.filter(p=>p.key()&&!badKeys.has(p.id));if(!live.length)throw err("no_key");
+ const lists=await Promise.all(live.map(p=>p.list(p.key()).catch(e=>{if(e.code===p.bad)badKeys.add(p.id);return null})));
+ const runs=[];live.forEach((pr,i)=>{const L=lists[i];if(!L)return;const ok=L.vis.filter(m=>!cooling(pr.id+":"+m)&&!cooling(pr.id+"v:"+m));const m=FASTPICK[pr.id](ok);if(!m)return;
+  status.tried.push(pr.name+" · "+m);runs.push(pr.call(m,pr.key(),prompt,imgs).then(out=>({out,who:pr.name+" · "+m}),e=>{if(e.code===pr.bad)badKeys.add(pr.id);else if(e.code==="no_vision")rest(pr.id+"v:"+m,864e5);else rest(pr.id+":"+m,e.wait||65e3);throw e}))});
+ if(!runs.length)throw err("rate_limited");return await Promise.any(runs).catch(ag=>{throw (ag.errors&&ag.errors[0])||err("rate_limited")})}
+
 /* ---------- the chain ---------- */
 async function chain(prompt,opt){const imgs=opt.images||[],tool=(opt.tools||[])[0];status.tried=[];badKeys.clear();let lastErr=null;
  const p=prompt+(tool?"\n\nYou cannot call tools. For every drug give your best brand_guess plus 2 alternatives; the app matches them to the Egyptian database.":"")+"\n\nReply with valid JSON only — no prose, no code fences.";
  const finish=async(out,who)=>{status.last=who;if(tool&&out&&Array.isArray(out.items)){for(const it of out.items){for(const q of [it.brand_guess,...(it.alternatives||[]),it.as_written].filter(Boolean)){let r=[];try{r=await tool.execute({query:String(q)})}catch(e){}if(r&&r.length){it.db_match=r[0].product;if(!it.active_ingredient)it.active_ingredient=r[0].ingredients;break}}}}return out};
- /* 1) vision models on every free key */
+ /* 1) fast mode: race every key's quickest model (20 s cap), then the rest one by one */
+ TMO=opt.fast?20000:40000;
+ if(opt.fast&&imgs.length){try{const r=await race(p,imgs);return await finish(r.out,r.who)}catch(e){lastErr=e;if(e.code==="offline")imgs.length&&0}}
  try{const r=await tryProviders(p,imgs,"vis");return await finish(r.out,r.who)}catch(e){lastErr=e}
  if(!imgs.length)throw lastErr;
  /* 2) OCR on the phone, then let a free TEXT model (separate limits) clean the OCR up */
@@ -168,6 +180,6 @@ async function chain(prompt,opt){const imgs=opt.images||[],tool=(opt.tools||[])[
 window.gemSample=function(){if(!anyKey())return{provider:"local",limits:async()=>({images:true}),json:async(prompt,opt={})=>{if((opt.images||[]).length){const o=await localRead(opt.images[0]);status.last="on-device";return o}throw err("no_key")}};
  return{provider:"free",limits:async()=>({images:true}),json:(prompt,opt={})=>chain(prompt,opt)}};
 window.wrapSample=function(primary){if(!primary)return window.gemSample();return{provider:"claude",limits:()=>primary.limits(),
- async json(prompt,opt={}){try{const r=await primary.json(prompt,opt);status.last="Claude";return r}catch(e){if(e&&e.code==="not_granted")throw e;
+ async json(prompt,opt={}){try{const o={};for(const k of ["images","tools","modelTier"])if(opt[k]!==undefined)o[k]=opt[k];const r=await primary.json(prompt,o);status.last="Claude";return r}catch(e){if(e&&e.code==="not_granted")throw e;
   return window.gemSample().json(prompt,opt)}}}};
 })();

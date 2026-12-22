@@ -29,7 +29,8 @@ async function editedFile(){const c=drawBase();if(!c)return orig;let src=c;
  if(enh&&window.rxEnhance){try{f=await window.rxEnhance(f)}catch(_){}}return f}
 
 /* ---------- 1) editor before reading ---------- */
-window.rxStart=async function(f){await setFile(f);if(!navigator.onLine){await queueSave(f)}editor()};
+/* picking a photo starts reading right away; crop/rotate is optional from the result */
+window.rxStart=async function(f){await setFile(f);if(!navigator.onLine){await queueSave(f);return localNow(f)}A().readRx(f)};
 function editor(){const o=out();if(!o)return;
  o.innerHTML=`<div class="card"><h3><i></i>جهّز الصورة</h3><p class="note" style="margin-top:0">اسحب بصباعك على جزء الأدوية عشان تقصّه (اختياري) — القص بيخلي القراءة أدق وأسرع.</p>
  <div class="rxed" id="rxed"><canvas id="rxcv"></canvas><div class="rxsel" id="rxsel" hidden></div></div>
@@ -87,7 +88,7 @@ async function pasteBtn(){try{const items=await navigator.clipboard.read();for(c
 async function takeShared(){if(!/shared/.test(location.search+location.hash))return;try{const c=await caches.open("superabd-share");const r=await c.match("shared-image");if(r){const b=await r.blob();await c.delete("shared-image");history.replaceState(null,"",location.pathname+"#rx");if(window.render)render();setTimeout(()=>window.rxStart(new File([b],"shared.jpg",{type:b.type||"image/jpeg"})),300)}}catch(_){}}
 
 /* ---------- 7) history ---------- */
-window.onRxDone=function(j,who){const h=LSJ.get("otc-rxhist",[]);const slim=Object.assign({},j);delete slim.raw_lines;
+window.onRxDone=function(j,who){setTimeout(()=>{const o=out();if(o&&orig&&!o.querySelector("[data-rx=edit]"))o.insertAdjacentHTML("beforeend",`<div class="rxrow" style="margin-top:6px"><button class="btn alt" data-rx="edit">✂️ قص أو لف وأعد القراءة</button><button class="btn alt" data-rx="local">📴 قارن بقراءة الفون</button></div>`)},0);const h=LSJ.get("otc-rxhist",[]);const slim=Object.assign({},j);delete slim.raw_lines;
  h.unshift({t:Date.now(),who:who||(window.aiStatus&&aiStatus.last)||"",sp:(j.doctor&&(j.doctor.specialty_eg||j.doctor.specialty))||"",n:(j.items||[]).map(x=>x.brand_guess||x.as_written).filter(Boolean).slice(0,4).join("، "),j:slim});LSJ.set("otc-rxhist",h.slice(0,15))};
 function histHtml(){const h=LSJ.get("otc-rxhist",[]);if(!h.length)return `<div class="card"><p class="note" style="margin:0">لسه مفيش قراءات محفوظة.</p></div>`;
  return `<div class="card"><h3><i></i>🕘 القراءات السابقة</h3>${h.map((x,i)=>`<div class="rxhist" style="border-top:1px solid var(--line);padding:8px 0"><div><b class="en">${e(x.n||"—")}</b><div class="note">${e(x.sp)} · ${new Date(x.t).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"})}</div></div><button class="btn alt" data-rxh="${i}" style="min-height:40px;padding:6px 12px">افتح</button></div>`).join("")}
@@ -128,5 +129,6 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-rx
 const _start=window.rxStart;window.rxStart=async f=>{if(pickExt){pickExt=false;await setFile(f);return extSend()}return _start(f)};
 addEventListener("hashchange",()=>{if(location.hash==="#rx")queueTake().then(f=>{if(f&&navigator.onLine){setTimeout(async()=>{await setFile(f);A().readRx(await editedFile())},300)}else if(f)queueSave(f)})});
 takeShared();
+addEventListener("hashchange",()=>{if(location.hash==="#rx")setTimeout(()=>window.rxWarmOCR&&rxWarmOCR(),1500)});if(location.hash==="#rx")setTimeout(()=>window.rxWarmOCR&&rxWarmOCR(),1500);
 if(window.render&&location.hash==="#rx")render();
 })();
