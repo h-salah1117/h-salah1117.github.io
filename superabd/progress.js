@@ -54,7 +54,8 @@ V.quiz=function(arg){if(arg.startsWith("sec-")){const id=arg.slice(4);const s=SE
  if(!item)return V.home();const qs=isCh?chQuiz(item):condQuiz(item);QZ.cur={key:(isCh?"ch:":"c:")+id,qs,i:0,score:0,title:item.ar};return quizHtml()};
 function quizHtml(){const z=QZ.cur;if(!z.qs.length)return `<button class="back" data-back>‹ رجوع</button><div class="card"><p>مفيش أسئلة كفاية للدرس ده لسه.</p></div>`;
  if(z.i>=z.qs.length){const p=pct(z.score,z.qs.length),pass=p>=60;const prev=P.quiz[z.key]||0;P.quiz[z.key]=Math.max(prev,p);if(pass)P.done[z.key]=P.done[z.key]||Date.now();save();
-  if(!z.rewarded){z.rewarded=1;try{addXP(pass?15:5)}catch(_){}}
+  if(!z.rewarded){z.rewarded=1;const sec=z.key.startsWith("sec:");
+   if(pass){if(!xpOnce("pass:"+z.key,sec?40:15))xpDaily("quiz:"+z.key,sec?10:3);if(p===100)xpOnce("perfect:"+z.key,5)}else xpDaily("try:"+z.key,1)}
   return `<button class="back" data-back>‹ رجوع</button><div class="card qz" style="text-align:center"><div style="font-size:56px">${pass?"🎉":"💪"}</div><h3>${e(z.title)}</h3><div style="font-size:34px;font-weight:900;color:var(--pri)">${z.score}/${z.qs.length}</div>${bar(z.score,z.qs.length,"النتيجة")}
   <p>${pass?(z.key.startsWith("sec:")?"عدّيت امتحان الفصل 🎉":"عدّيت الاختبار، والدرس اتعلّم عليه تم ✅"):"محتاج 60% عشان تعدّي — راجع وجرّب تاني."}</p><div class="donebar"><button class="btn" data-qagain>اختبار تاني</button><button class="btn ok" data-back>رجوع</button></div></div>`}
  const q=z.qs[z.i];return `<button class="back" data-back>‹ رجوع</button><div class="h2">📝 اختبار: ${e(z.title)}</div>${bar(z.i,z.qs.length,"السؤال "+(z.i+1)+" من "+z.qs.length)}
@@ -90,7 +91,7 @@ new MutationObserver(()=>{clearTimeout(window._dec);window._dec=setTimeout(decor
 document.addEventListener("click",ev=>{
  const d=ev.target.closest("[data-done]");if(d){const id=d.dataset.done;const now=!isDone(id);setDone(id,now);d.classList.toggle("ok",now);
   d.textContent=now?(id.startsWith("c:")?"✅ خلصت الدرس ده":"✅ خلصته"):(id.startsWith("c:")?"✔️ تم — خلصته":"✔️ تم");
-  const dt=d.closest("details.acc");if(dt)dt.classList.toggle("dn",now);if(now){try{addXP(3,d)}catch(_){}}refreshBars();return}
+  const dt=d.closest("details.acc");if(dt)dt.classList.toggle("dn",now);if(now)xpOnce("done:"+id,5,d);refreshBars();return}
  const o=ev.target.closest("[data-qopt]");if(o&&QZ.cur){const z=QZ.cur,q=z.qs[z.i];if(o.closest(".qz").dataset.ans)return;o.closest(".qz").dataset.ans=1;
   const ok=o.textContent===q.right;if(ok)z.score++;o.classList.add(ok?"right":"wrong");
   if(!ok)document.querySelectorAll("[data-qopt]").forEach(b=>{if(b.textContent===q.right)b.classList.add("right")});

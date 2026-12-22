@@ -25,11 +25,11 @@ function cardHtml(){const T=todayTask();
  if(!T)return `<div class="card" style="--i:1;margin-top:14px;display:flex;align-items:center;gap:12px"><span style="font-size:30px">🎯</span><div style="flex:1"><b>خطة يومية</b><div class="note">حدد عدد دروس كل يوم، ويفكّرك تخلصها وتمتحن عليها.</div></div><button class="btn" data-go="plan">حدّد</button></div>`;
  const {ids,left,p}=T;const n=ids.length,d=n-left;
  if(!n)return `<div class="card task" style="--i:1;margin-top:14px"><div class="hd"><b>🎯 مهمة النهارده</b><button class="gear" data-go="plan" aria-label="إعدادات الخطة">⚙️</button></div><p style="margin:8px 0 0">خلصت كل الدروس في الخطة دي 🎉 غيّر الفصل من ⚙️.</p></div>`;
- if(!left&&!(p.rewarded||{})[today()]){p.rewarded=p.rewarded||{};p.rewarded[today()]=1;save(p);setTimeout(()=>{try{addXP(20)}catch(_){}},400)}
+ if(!left&&!(p.rewarded||{})[today()]){p.rewarded=p.rewarded||{};p.rewarded[today()]=1;save(p);setTimeout(()=>{window.xpDaily&&xpDaily("task",25)},400)}
  const go=id=>studied(id)&&!passed(id)?"quiz-"+id:"cond-"+id;
  return `<div class="card task" style="--i:1;margin-top:14px"><div class="hd"><b>🎯 مهمة النهارده · ${d}/${n}</b><button class="gear" data-go="plan" aria-label="إعدادات الخطة">⚙️</button></div>
  <div class="pgb" style="margin:10px 0 6px"><i style="width:${Math.round(d*100/n)}%"></i></div>
- ${left?`<p class="note" style="margin:0 0 4px">كل درس: اقراه ← دوس «تم» ← امتحن عليه وجيب 60% أو أكتر.</p>`:`<p style="margin:0 0 4px;font-weight:700">خلصت مهمة النهارده 🎉 +20 XP</p>`}
+ ${left?`<p class="note" style="margin:0 0 4px">كل درس: اقراه ← دوس «تم» ← امتحن عليه وجيب 60% أو أكتر.</p>`:`<p style="margin:0 0 4px;font-weight:700">خلصت مهمة النهارده 🎉 +25 XP</p>`}
  ${ids.map(id=>{const c=CONDS.find(x=>x.id===id);const [k,l]=stateOf(id);return `<button class="it" data-go="${go(id)}"><span class="nm">${e(c.ar)}</span><span class="st ${k}">${l}</span></button>`}).join("")}</div>`}
 const _home=V.home;V.home=function(){const h=_home();const i=h.indexOf("</section>");return i<0?h:h.slice(0,i+10)+cardHtml()+h.slice(i+10)};
 
@@ -55,7 +55,7 @@ function link(p){const [hh,mm]=(p.time||"20:00").split(":");const d=new Date();d
 document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-pl]");if(!b)return;const a=b.dataset.pl;
  if(a==="+"||a==="-"){const n=Math.max(1,Math.min(15,curN()+(a==="+"?1:-1)));document.getElementById("pln").textContent=n;document.getElementById("plnn").textContent=n;document.getElementById("pldays").textContent=Math.ceil(CONDS.length/n);return}
  if(a==="save"){const old=load()||{};const p=Object.assign(old,{n:curN(),scope:document.getElementById("plsc").value,time:document.getElementById("pltm").value||"20:00"});
-  if(old.n!==p.n||old.scope!==p.scope){p.days=p.days||{};delete p.days[today()]}save(p);try{addXP(5,b)}catch(_){}location.hash="home";return}
+  if(old.n!==p.n||old.scope!==p.scope){p.days=p.days||{};delete p.days[today()]}save(p);location.hash="home";return}
  if(a==="del"){try{localStorage.removeItem(K)}catch(_){}syncSW();location.hash="home";return}
  const p=load()||{n:curN(),time:(document.getElementById("pltm")||{}).value||"20:00"};
  if(a==="gcal"){const L=link(p);const u=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(L.title)}&details=${encodeURIComponent(L.body)}&dates=${L.f(L.d)}/${L.f(L.end)}&recur=${encodeURIComponent("RRULE:FREQ=DAILY")}`;window.open(u,"_blank","noopener");return}

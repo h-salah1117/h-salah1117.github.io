@@ -47,7 +47,7 @@ button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--
  <div class="caps"><i style="top:18%;left:8%;--rot:-25deg"></i><i style="top:58%;left:38%;--rot:30deg;animation-delay:-2s"></i><i style="top:12%;left:66%;--rot:12deg;animation-delay:-4s"></i></div>
  <div class="wrap">
   <div class="logo"><svg viewBox="0 0 512 512"><path d="M352 164 C352 106 160 106 160 186 C160 246 216 260 256 266" fill="none" stroke="#5ef2c2" stroke-width="64" stroke-linecap="round"/><path d="M256 266 C296 272 352 286 352 346 C352 426 160 416 160 358" fill="none" stroke="#ff6a4d" stroke-width="64" stroke-linecap="round"/><path d="M256 266 C296 272 352 286 352 346" fill="none" stroke="#ff6a4d" stroke-width="64" stroke-linecap="round"/><path d="M352 164 C352 106 160 106 160 186 C160 246 216 260 256 266" fill="none" stroke="#5ef2c2" stroke-width="64" stroke-linecap="round"/><g transform="translate(410 96)"><rect x="-14" y="-40" width="28" height="80" rx="12" fill="#fff"/><rect x="-40" y="-14" width="80" height="28" rx="12" fill="#fff"/></g></svg>Superabd</div>
-  <div class="hud"><span class="chipx" id="hxp">0 XP</span><span class="chipx"><span class="flame">🔥</span><b id="hst">0</b></span></div>
+  <div class="hud"><a class="chipx" id="hxp" href="#xp" style="text-decoration:none;color:inherit">0 XP</a><span class="chipx"><span class="flame">🔥</span><b id="hst">0</b></span></div>
  </div>
 </header>
 
@@ -208,8 +208,8 @@ function confetti(n=40){if(reduce)return;const cols=["#2fd4a0","#ff6a4d","#ffd16
 function floatXP(n,el){if(reduce||!el)return;const r=el.getBoundingClientRect(),e=document.createElement("div");e.className="xpf";e.textContent="+"+n;e.style.left=r.left+r.width/2-15+"px";e.style.top=r.top+"px";document.body.appendChild(e);setTimeout(()=>e.remove(),1100)}
 const addXP=(n,el)=>{st.xp+=n;const t=today();st.days[t]=(st.days[t]||0)+n;floatXP(n,el);
  if(st.last!==t){st.streak=st.last===ago(1)?st.streak+1:1;st.last=t;toast("🔥 "+st.streak+" يوم ورا بعض");confetti(50)}
- st.best=Math.max(st.best||0,st.streak);save();hud()};
-const hud=()=>{$("#hxp").textContent=st.xp+" XP";$("#hst").textContent=st.streak};
+ st.best=Math.max(st.best||0,st.streak);save();hud();try{window.onXP&&window.onXP(n,st.xp-n)}catch(_){}};
+const hud=()=>{$("#hxp").textContent=window.xpLabel?xpLabel(st.xp):st.xp+" XP";$("#hst").textContent=st.streak};
 
 /* ---------- illustrations ---------- */
 const W="#fff";
@@ -595,6 +595,7 @@ addEventListener("hashchange",render);
 addEventListener("claude:export",e=>e.detail.setRows("#app",CONDS.map(c=>({Condition:c.en,Arabic:c.ar,Section:S[c.s].en,Cause:c.cz||"",OTC:c.tx.map(i=>D[i].g).join(", ")}))));
 hud();render();
 window.V=V;window.render=render;window.addXP=addXP;
+window.UIH={langBar,learnLinks,aiDrugBox,clsInfo,loadDB,getDB:()=>DB,firstIngr,secOf,getPhoto,S,D,st:()=>st,GOAL,today,ago,save,hud,toast,confetti};
 window.RXAPI={readRx,rxHtml,setRX:j=>{RX=j},getRX:()=>RX,dbMatch,loadDB,getDB:()=>DB,shrinkImg,saveFix,getFixes,esc,aiErr,reloadAI:()=>window.reloadAI&&window.reloadAI()};
 }
 </script>
@@ -602,8 +603,8 @@ window.RXAPI={readRx,rxHtml,setRX:j=>{RX=j},getRX:()=>RX,dbMatch,loadDB,getDB:()
 <script src="progress.js"></script>
 <script src="rxplus.js"></script>
 <script src="home.js"></script>
-<script src="chapter.js"></script>
 <script src="plan.js"></script>
+<script src="ios.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.host)){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update()})}).catch(()=>{});let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=true;location.reload()})}</script>
 </body>
 </html>

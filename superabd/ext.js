@@ -136,7 +136,7 @@ V.ai=()=>{const inClaude=!!window.claude;const has=KEYS.some(k=>k[1]().get());co
 document.addEventListener("click",async ev=>{
  if(ev.target.id==="gksave"){const out=document.getElementById("gkres");KEYS.forEach(([id,o])=>o().set(document.getElementById(id).value.trim()));
   await (window.reloadAI&&reloadAI());if(!KEYS.some(k=>k[1]().get())){out.textContent="الصق مفتاح واحد على الأقل.";return}
-  out.textContent="بجرّب...";try{const s=gemSample();const j=await s.json('Return {"ok":true,"msg":"<one short Egyptian Arabic greeting>"}');out.innerHTML=`✅ شغال (${e(aiStatus.last)}): ${e(j.msg||"تمام")}`;try{addXP(5,ev.target)}catch(_){}}
+  out.textContent="بجرّب...";try{const s=gemSample();const j=await s.json('Return {"ok":true,"msg":"<one short Egyptian Arabic greeting>"}');out.innerHTML=`✅ شغال (${e(aiStatus.last)}): ${e(j.msg||"تمام")}`;}
   catch(er){out.innerHTML=`<span style="color:var(--coral)">${er.code==="bad_key"?"مفتاح Gemini غلط — انسخه تاني.":er.code==="bad_groq_key"?"مفتاح Groq غلط — انسخه تاني.":er.code==="bad_other_key"?"مفتاح OpenRouter أو Mistral غلط.":er.code==="rate_limited"?"المفاتيح سليمة بس الموديلات واصلة للحد دلوقتي، جرّب بعد دقيقة.":"ما اشتغلش: "+e(er.message||er.code)}</span>`}}
  if(ev.target.id==="gkdel"){KEYS.forEach(([,o])=>o().set(""));await (window.reloadAI&&reloadAI());render()}});
 // vitamins
@@ -170,9 +170,9 @@ V.dose=()=>`${back}<div class="h2">حاسبة جرعات الأطفال</div><di
  <button class="btn" id="dgo" style="margin-top:12px;width:100%">احسب</button><div class="res" id="dres" style="margin-top:12px"></div></div>
  <div class="card"><h3><i></i>تقدير الوزن من السن</h3><ul class="b"><li>1-12 شهر: (0.5 × الشهور) + 4</li><li>1-5 سنين: (2 × السنين) + 8</li><li>6-12 سنة: (3 × السنين) + 7</li></ul></div>`;
 
-document.addEventListener("click",ev=>{const f=ev.target.closest("[data-flip]");if(f){const was=f.classList.contains("open");f.classList.toggle("open");if(!was&&!f.dataset.got){f.dataset.got=1;try{addXP(2,f)}catch(_){}}}
+document.addEventListener("click",ev=>{const f=ev.target.closest("[data-flip]");if(f){const was=f.classList.contains("open");f.classList.toggle("open");if(!was&&!f.dataset.got){f.dataset.got=1;window.xpOnce&&xpOnce("card:"+(location.hash||"")+":"+(f.textContent||"").trim().slice(0,40),1,f)}}
  if(ev.target.id==="dgo")calc();
- const sm=ev.target.closest("details.acc>summary");if(sm&&!sm.parentElement.open&&!sm.dataset.got){sm.dataset.got=1;try{addXP(1,sm)}catch(_){}}});
+ const sm=ev.target.closest("details.acc>summary");if(sm&&!sm.parentElement.open&&!sm.dataset.got){sm.dataset.got=1;window.xpOnce&&xpOnce("card:"+(location.hash||"")+":"+(sm.textContent||"").trim().slice(0,40),1,sm)}});
 const stag=()=>{document.querySelectorAll("#app .xg,#app [id$=-r],#app .list").forEach(b=>{b.classList.add("stag");[...b.children].forEach((c,i)=>c.style.setProperty("--j",Math.min(i,14)))})};
 document.addEventListener("pointerdown",ev=>{const b=ev.target.closest("button,.row,.xt,.card.flip,details.acc>summary");if(!b||matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=b.getBoundingClientRect(),d=document.createElement("span");d.className="rp";d.style.left=(ev.clientX-r.left)+"px";d.style.top=(ev.clientY-r.top)+"px";if(getComputedStyle(b).position==="static")b.style.position="relative";b.appendChild(d);setTimeout(()=>d.remove(),600)},{passive:true});
 const hook=()=>{stag();bind("xq-cases","cases",casesList);bind("xq-brands","brands",brList);bind("xq-chronic","chronic",chList);bind("xq-enc","enc",encList);bind("xq-ddx","ddx",ddxList);bind("xq-vit","vit",vitList);bind("xq-labs","labs",()=>`<div class="list">${symList()}</div><div class="h2" style="font-size:18px">التحاليل نفسها</div>${labList()}`)};

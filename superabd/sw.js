@@ -1,5 +1,5 @@
-const C="superabd-v12b";
-const CORE=["./","index.html","manifest.json","data.js","more1.js","more2.js","more3.js","more4.js","more5.js","more6.js","more7.js","more8.js","more9.js","classes.js","rxbrands.js","rxregs.js","rxstudy.js","alt.js","study.js","ext.js","gemini.js","progress.js","rxplus.js","home.js","chapter.js","plan.js","icons/icon-192.png","icons/icon-512.png"];
+const C="superabd-v13";
+const CORE=["./","index.html","manifest.json","data.js","more1.js","more2.js","more3.js","more4.js","more5.js","more6.js","more7.js","more8.js","more9.js","classes.js","rxbrands.js","rxregs.js","rxstudy.js","alt.js","study.js","ext.js","gemini.js","progress.js","rxplus.js","home.js","plan.js","ios.js","icons/icon-192.png","icons/icon-512.png"];
 /* install: always pull fresh copies (skip the browser's HTTP cache) */
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>fetch(new Request(u,{cache:"reload"})).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=="superabd-share").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
