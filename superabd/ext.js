@@ -119,23 +119,26 @@ V.ddx=()=>`${back}<div class="h2">التشخيص التفريقي <small>الع�
 
 
 // AI settings (free keys)
-const keyBox=(id,label,val,help)=>`<label for="${id}">${label}</label><input id="${id}" type="password" autocomplete="off" placeholder="${id==="gk"?"AIza...":"gsk_..."}" value="${e(val)}"><p class="note" style="margin:4px 0 0">${help}</p>`;
-V.ai=()=>{const k=gemKey.get(),q=groqKey.get();const inClaude=!!window.claude;
+const keyBox=(id,label,val,help,ph)=>`<label for="${id}">${label}</label><input id="${id}" type="password" autocomplete="off" placeholder="${ph}" value="${e(val)}"><p class="note" style="margin:4px 0 0">${help}</p>`;
+const KEYS=[["gk",()=>gemKey,"1) Gemini — الأساسي","AIza...",`<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> ← Create API key`],
+ ["qk",()=>groqKey,"2) Groq — احتياطي","gsk_...",`<a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> ← Create API Key (من غير فيزا)`],
+ ["ok",()=>window.orKey,"3) OpenRouter — احتياطي فيه موديلات صور مجانية كتير","sk-or-...",`<a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a> ← Create Key (الموديلات اللي آخرها :free ببلاش)`],
+ ["mk",()=>window.misKey,"4) Mistral — احتياطي","...",`<a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">console.mistral.ai/api-keys</a> ← خطة Experiment المجانية`]];
+V.ai=()=>{const inClaude=!!window.claude;const has=KEYS.some(k=>k[1]().get());const ps=(window.aiProviders?aiProviders():[]);
  return `${back}<div class="h2">الذكاء الاصطناعي</div>
- <div class="card"><h3><i></i>بيشتغل إزاي</h3><ol class="b" style="line-height:1.9">${inClaude?"<li>جوه Claude: بيستخدم Claude الأول.</li>":""}<li>Gemini المجاني: التطبيق بيلف على كل الموديلات المجانية المتاحة لمفتاحك؛ لو واحد وصل لحده بينقل للي بعده لوحده.</li><li>Groq المجاني (اختياري): بديل تاني لو Gemini كله خلص.</li><li>لو مفيش أي حاجة متاحة: بيقرا الروشتة على الفون نفسه (تقريبي) ويطابق الأسماء مع الأدوية المصرية — يعني دايمًا هيطلعلك حاجة.</li></ol></div>
- <div class="card calc"><h3><i></i>المفاتيح (بتتحفظ على الفون ده بس)</h3>
- ${keyBox("gk","1) مفتاح Gemini — الأساسي",k,`من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> ← Create API key`)}
- <div style="height:10px"></div>
- ${keyBox("qk","2) مفتاح Groq — احتياطي (اختياري)",q,`من <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> ← Create API Key (ببلاش ومن غير فيزا)`)}
- <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="gksave" style="flex:1">حفظ وجرّب</button>${k||q?`<button class="btn" id="gkdel" style="background:var(--coral)">مسح</button>`:""}</div>
+ <div class="card"><h3><i></i>بيشتغل إزاي</h3><ol class="b" style="line-height:1.9">${inClaude?"<li>جوه Claude: بيستخدم Claude الأول.</li>":""}<li>بيلف على كل موديلات الصور المجانية في كل مفتاح عندك (Gemini ← Groq ← OpenRouter ← Mistral). اللي يوصل لحده بيستريح والتاني يكمّل.</li><li>لو كل موديلات الصور خلصت: الفون بيقرا النص من الصورة، ويبعته لموديل نصّي مجاني (حدوده منفصلة) يرتّبه.</li><li>لو مفيش نت أو مفيش أي حاجة: قراءة على الفون نفسه + مطابقة مع الأدوية المصرية.</li><li>وفي القارئ نفسه: قص، لف، تحسين الصورة، كتابة بإيدك، أو تبعت الصورة لأي تطبيق ذكاء اصطناعي وتلصق الرد.</li></ol>
+ ${ps.some(p=>p.on)?`<div class="chips" style="margin-top:8px">${ps.filter(p=>p.on).map(p=>`<span class="chip">${p.bad?"❌":p.cooling?"⏳":"✅"} ${p.name}${p.cooling?` (${p.cooling} مستريح)`:""}</span>`).join("")}</div>`:""}</div>
+ <div class="card calc"><h3><i></i>المفاتيح المجانية (بتتحفظ على الفون ده بس)</h3><p class="note" style="margin-top:0">كل ما تحط مفاتيح أكتر، كل ما القراءة تفضل شغالة. واحد كفاية، والباقي احتياطي.</p>
+ ${KEYS.map(([id,o,l,ph,h])=>keyBox(id,l,o().get(),h,ph)).join('<div style="height:10px"></div>')}
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="gksave" style="flex:1">حفظ وجرّب</button>${has?`<button class="btn" id="gkdel" style="background:var(--coral)">مسح الكل</button>`:""}</div>
  <div id="gkres" class="res" style="margin-top:10px"></div></div>
  <div class="card rf"><h3><i style="background:var(--coral)"></i>خصوصية</h3><p style="margin:0;line-height:1.8">الخدمات المجانية ممكن تستخدم اللي بتبعته لتحسين خدماتها. غطّي اسم المريض وبياناته قبل التصوير.</p></div>`};
 document.addEventListener("click",async ev=>{
- if(ev.target.id==="gksave"){const g=document.getElementById("gk").value.trim(),qv=document.getElementById("qk").value.trim();const out=document.getElementById("gkres");
-  gemKey.set(g);groqKey.set(qv);await (window.reloadAI&&reloadAI());if(!g&&!qv){out.textContent="الصق مفتاح واحد على الأقل.";return}
+ if(ev.target.id==="gksave"){const out=document.getElementById("gkres");KEYS.forEach(([id,o])=>o().set(document.getElementById(id).value.trim()));
+  await (window.reloadAI&&reloadAI());if(!KEYS.some(k=>k[1]().get())){out.textContent="الصق مفتاح واحد على الأقل.";return}
   out.textContent="بجرّب...";try{const s=gemSample();const j=await s.json('Return {"ok":true,"msg":"<one short Egyptian Arabic greeting>"}');out.innerHTML=`✅ شغال (${e(aiStatus.last)}): ${e(j.msg||"تمام")}`;try{addXP(5,ev.target)}catch(_){}}
-  catch(er){out.innerHTML=`<span style="color:var(--coral)">${er.code==="bad_key"?"مفتاح Gemini غلط — انسخه تاني.":er.code==="bad_groq_key"?"مفتاح Groq غلط — انسخه تاني.":er.code==="rate_limited"?"المفاتيح سليمة بس الموديلات واصلة للحد دلوقتي، جرّب بعد دقيقة.":"ما اشتغلش: "+e(er.message||er.code)}</span>`}}
- if(ev.target.id==="gkdel"){gemKey.set("");groqKey.set("");await (window.reloadAI&&reloadAI());render()}});
+  catch(er){out.innerHTML=`<span style="color:var(--coral)">${er.code==="bad_key"?"مفتاح Gemini غلط — انسخه تاني.":er.code==="bad_groq_key"?"مفتاح Groq غلط — انسخه تاني.":er.code==="bad_other_key"?"مفتاح OpenRouter أو Mistral غلط.":er.code==="rate_limited"?"المفاتيح سليمة بس الموديلات واصلة للحد دلوقتي، جرّب بعد دقيقة.":"ما اشتغلش: "+e(er.message||er.code)}</span>`}}
+ if(ev.target.id==="gkdel"){KEYS.forEach(([,o])=>o().set(""));await (window.reloadAI&&reloadAI());render()}});
 // vitamins
 const vitList=()=>filt(VIT,"vit",v=>v.join(" ")).map(v=>`<details class="acc"><summary><span>${e(v[1])}<small>${e(v[0])}</small></span></summary><div class="in">
  <div class="xkv"><h4>بيعمل إيه</h4><p>${e(v[2])}</p></div>${v[3]!=="—"?`<div class="xkv"><h4>مصادره في الأكل</h4><p>${e(v[3])}</p></div>`:""}
