@@ -14,7 +14,7 @@ const css=document.createElement("style");css.textContent=`
 .rxbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;border-radius:16px;border:2px dashed var(--line);font-weight:700;cursor:pointer;color:var(--ink)}
 .rxbig span{font-size:30px}.rxbig.pri{background:var(--brand2);border:0;color:#fff}
 .rxmore{margin-top:12px}.rxmore summary{cursor:pointer;font-size:13px;opacity:.7;list-style:none}
-#rxout{margin-top:14px}`;document.head.appendChild(css);
+#rxout{margin-top:14px;scroll-margin-top:84px}`;document.head.appendChild(css);
 
 /* ---------- state ---------- */
 let orig=null,bmp=null,rot=0,crop=null,enh=false;
@@ -49,9 +49,10 @@ function bindCrop(){const box=$("#rxed");if(!box)return;let st=null;
  const end=()=>{st=null;if(crop&&(crop.w<0.04||crop.h<0.03))crop=null;paint()};box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end)}
 
 /* ---------- 2) on-device read ---------- */
-async function localNow(f){const o=out();o.innerHTML=`<div class="card aiwait"><p style="margin:0">📴 بقرا على الفون... أول مرة بتاخد وقت عشان بينزّل أداة القراءة (بعد كده بتشتغل أسرع).</p><div class="aibar"><i></i></div></div>`;
- try{const j=await window.rxLocalRead(f);done(j,"on-device")}catch(er){o.innerHTML=`<div class="card rf"><p style="margin:0">القراءة على الفون محتاجة نت أول مرة بس عشان تنزّل الأداة. اكتب الأسامي بإيدك تحت.</p></div>`+failHtml()}}
-function done(j,who){A().setRX(j);try{window.onRxDone(j,who)}catch(_){}out().innerHTML=A().rxHtml(j)+`<p class="note" style="text-align:center">اتقرت بـ ${e(who)}</p>`+(j._local?failHtml(true):"");window.scrollTo({top:out().offsetTop-80,behavior:"smooth"})}
+async function localNow(f){const o=out();o.innerHTML=`<div class="card aiwait rxprog"><div class="rxph"><b>📴 بقرا على الفون...</b><b id="rxpc">0%</b></div><div class="rxpb"><i id="rxpf"></i></div><p class="note" style="margin:8px 0 0">أول مرة بتاخد وقت أطول عشان بينزّل أداة القراءة.</p></div>`;o.scrollIntoView({behavior:"smooth",block:"start"});
+ const t0=Date.now(),tm=setInterval(()=>{const p=Math.min(95,Math.round(95*(1-Math.exp(-(Date.now()-t0)/3000))));const a=document.getElementById("rxpf"),b=document.getElementById("rxpc");if(!a){clearInterval(tm);return}a.style.width=p+"%";b.textContent=p+"%"},200);
+ try{const j=await window.rxLocalRead(f);clearInterval(tm);done(j,"on-device")}catch(er){o.innerHTML=`<div class="card rf"><p style="margin:0">القراءة على الفون محتاجة نت أول مرة بس عشان تنزّل الأداة. اكتب الأسامي بإيدك تحت.</p></div>`+failHtml()}}
+function done(j,who){A().setRX(j);try{window.onRxDone(j,who)}catch(_){}out().innerHTML=A().rxHtml(j)+`<p class="note" style="text-align:center">اتقرت بـ ${e(who)}</p>`+(j._local?failHtml(true):"");out().scrollIntoView({behavior:"smooth",block:"start"})}
 
 /* ---------- 3) type it yourself ---------- */
 function typeBox(prefill){return `<div class="card"><h3><i></i>✍️ اكتب اللي شايفه</h3><p class="note" style="margin-top:0">اكتب كل دوا في سطر زي ما هو مكتوب، حتى لو مش متأكد من الحروف (مثلًا: augmntin 1g). التطبيق هيلاقي أقرب أدوية مصرية.</p>
