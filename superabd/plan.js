@@ -62,7 +62,7 @@ document.addEventListener("click",async ev=>{const b=ev.target.closest("[data-pl
  if(a==="ics"){const L=link(p);const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Superabd//AR","BEGIN:VEVENT","UID:superabd-daily@h-salah1117","DTSTAMP:"+L.f(new Date()),"DTSTART:"+L.f(L.d),"DTEND:"+L.f(L.end),"RRULE:FREQ=DAILY","SUMMARY:"+L.title,"DESCRIPTION:"+L.body.replace(/\n/g,"\\n"),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+L.title,"TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   const a2=document.createElement("a");a2.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a2.download="superabd-reminder.ics";document.body.appendChild(a2);a2.click();a2.remove();return}
  if(a==="notif"){if(!("Notification" in window))return;const r=await Notification.requestPermission();if(r==="granted"){const p2=load();if(p2){p2.notif=true;save(p2)}
-   try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync){try{await reg.periodicSync.register("superabd-daily",{minInterval:12*3600*1000})}catch(_){}}reg.showNotification("Superabd 🔔",{body:"تمام، هفكّرك بمهمة كل يوم.",icon:"icons/icon-192.png",tag:"superabd-test"})}catch(_){try{new Notification("Superabd 🔔",{body:"تمام، هفكّرك بمهمة كل يوم."})}catch(__){}}}
+   try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync){try{await reg.periodicSync.register("superabd-daily",{minInterval:12*3600*1000})}catch(_){}}reg.showNotification("Superabd 🔔",{body:"تمام، هفكّرك بمهمة كل يوم.",icon:"icons/sa-192.png",tag:"superabd-test"})}catch(_){try{new Notification("Superabd 🔔",{body:"تمام، هفكّرك بمهمة كل يوم."})}catch(__){}}}
   render();return}});
 
 /* ---------- reminders ---------- */
@@ -70,7 +70,7 @@ async function syncSW(){try{const T=load()?todayTask():null;const c=await caches
 async function nudge(){const p=load();if(!p||!("Notification" in window)||Notification.permission!=="granted")return;const T=todayTask();if(!T||!T.left)return;
  const [hh,mm]=(p.time||"20:00").split(":");const now=new Date(),at=new Date();at.setHours(+hh,+mm,0,0);if(now<at)return;
  if(p.nudged===today())return;p.nudged=today();save(p);
- try{const reg=await navigator.serviceWorker.ready;reg.showNotification("Superabd 📚",{body:`فاضلك ${T.left} من ${T.ids.length} دروس النهارده — خلّصهم وامتحن عليهم.`,icon:"icons/icon-192.png",tag:"superabd-daily",data:{url:"./index.html#home"}})}catch(_){try{new Notification("Superabd 📚",{body:`فاضلك ${T.left} دروس النهارده.`})}catch(__){}}}
+ try{const reg=await navigator.serviceWorker.ready;reg.showNotification("Superabd 📚",{body:`فاضلك ${T.left} من ${T.ids.length} دروس النهارده — خلّصهم وامتحن عليهم.`,icon:"icons/sa-192.png",tag:"superabd-daily",data:{url:"./index.html#home"}})}catch(_){try{new Notification("Superabd 📚",{body:`فاضلك ${T.left} دروس النهارده.`})}catch(__){}}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){syncSW();nudge()}});setTimeout(()=>{syncSW();nudge()},3000);
 addEventListener("hashchange",()=>setTimeout(syncSW,500));
 if(!location.hash||location.hash==="#home"||location.hash==="#plan")render();

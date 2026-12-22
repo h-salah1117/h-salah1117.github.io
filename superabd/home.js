@@ -61,7 +61,7 @@ V.home=function(){const h=_home();const hero=h.slice(0,h.indexOf("</section>")+1
   <button data-go="review"><span class="ic">🔁</span>مراجعة${+due?`<span class="bd">${due}</span>`:""}</button>
   <button data-go="ai"><span class="ic">✨</span>ذكاء اصطناعي</button></div>
  <div hidden id="hart">${art}</div>
- <p class="note" style="--i:5;margin-top:16px">للتعليم بس. الأسماء التجارية والأسعار من داتاسيت الأدوية المصرية (منتصف 2026)، واتأكد من حالة الـ OTC على قوايم هيئة الدواء. <b>· إصدار 14</b></p>`};
+ <p class="note" style="--i:5;margin-top:16px">للتعليم بس. الأسماء التجارية والأسعار من داتاسيت الأدوية المصرية (منتصف 2026)، واتأكد من حالة الـ OTC على قوايم هيئة الدواء. <b>· إصدار 15</b></p>`};
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-htab]");if(!b)return;tab=b.dataset.htab;try{localStorage.setItem("otc-htab",tab)}catch(_){}
  document.querySelectorAll("[data-htab]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});const p=document.getElementById("hpanel");if(p){p.innerHTML=panel();p.style.animation="none";p.offsetHeight;p.style.animation=""}});
 /* chapter art lives in the hidden copy; fill the compact cards once the page is on screen */
