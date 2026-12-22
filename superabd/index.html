@@ -464,9 +464,10 @@ async function translatePage(lang){LANG=lang;document.querySelectorAll("[data-la
 let RX=null;
 const rxView=()=>{if(!SAMPLE||!(SLIM&&SLIM.images))return `<div class="h2">قارئ الروشتة</div><div class="card"><p style="margin:0">الميزة دي شغالة جوه تطبيق Claude، أو هنا ببلاش لو حطيت مفتاح Gemini المجاني.</p><button class="btn" data-go="ai" style="margin-top:12px">⚙️ فعّل الذكاء الاصطناعي ببلاش</button></div>`;
  return `<div class="h2">📷 قارئ الروشتة</div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="upl" style="padding:22px 10px"><input type="file" accept="image/*" capture="environment" id="rxin" hidden>📷 صوّر الروشتة</label><label class="upl" style="padding:22px 10px"><input type="file" accept="image/*,.heic,.heif" id="rxgal" hidden>🖼️ ارفع صورة من الجهاز</label></div>
- <label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="rxdeep" ${(()=>{try{return localStorage.getItem("otc-rxdeep")==="1"}catch(e){return false}})()?"checked":""}> تدقيق في الداتابيز (أدق بس أبطأ)</label>
- <p class="note">الصورة بتتبعت للذكاء الاصطناعي (Claude أو Gemini) عشان يقراها، ومش بتتحفظ. ماتصوّرش اسم المريض لو مش لازم. خط الدكاترة صعب، فاعتبر القراءة تخمين لحد ما تتأكد بنفسك.</p>${window.rxToolsHtml?window.rxToolsHtml():""}<div id="rxout">${RX?rxHtml(RX):""}</div>`};
+ <div class="card rxmain"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="rxbig pri"><input type="file" accept="image/*" capture="environment" id="rxin" hidden><span>📷</span>صوّر الروشتة</label><label class="rxbig"><input type="file" accept="image/*,.heic,.heif" id="rxgal" hidden><span>🖼️</span>ارفع صورة</label></div>
+ <details class="rxmore"><summary>⚙️ إعدادات وملاحظات</summary><label class="note" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="rxdeep" ${(()=>{try{return localStorage.getItem("otc-rxdeep")==="1"}catch(e){return false}})()?"checked":""}> تدقيق في الداتابيز (أدق بس أبطأ)</label>
+ <p class="note" style="margin-bottom:0">الصورة بتتبعت للذكاء الاصطناعي عشان يقراها، ومش بتتحفظ. غطّي اسم المريض. خط الدكاترة صعب، فاعتبر القراءة تخمين لحد ما تتأكد بنفسك.</p></details></div>
+ ${window.rxToolsHtml?window.rxToolsHtml():""}<div id="rxout">${RX?rxHtml(RX):""}</div>`};
 function dbMatch(q){if(!DB||!q)return[];const isAr=/[\u0600-\u06FF]/.test(q);const n=isAr?nAr(q):nLat(q.split(" ")[0]);if(!n)return[];const res=[];for(let i=0;i<DB.length;i++){if(DB[i][7])continue;const s=score(IDX[i],n,isAr);if(s)res.push([s,i])}return res.sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1])}
 function rxHtml(j){const it=j.items||[];return `<div class="card"><dl class="kv"><dt>الدكتور</dt><dd>${esc(j.doctor?.name||"مش واضح")}</dd><dt>التخصص</dt><dd>${esc(j.doctor?.specialty_eg||j.doctor?.specialty||"مش مكتوب")}</dd>${j.patient_age?`<dt>السن</dt><dd>${esc(j.patient_age)}</dd>`:""}<dt>التشخيص المتوقع</dt><dd>${esc(j.diagnosis_eg||"—")}</dd></dl>${j.links_eg?`<div class="eg">${esc(j.links_eg)}</div>`:""}</div>
  ${it.map((x,k)=>{const ms=dbMatch(x.brand_guess||x.as_written).concat(dbMatch(x.active_ingredient)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3);const ci=ms.length?clsInfo(DB[ms[0]][3]):null;
@@ -583,6 +584,7 @@ window.RXAPI={readRx,rxHtml,setRX:j=>{RX=j},getRX:()=>RX,dbMatch,loadDB,getDB:()
 <script src="ext.js"></script>
 <script src="progress.js"></script>
 <script src="rxplus.js"></script>
+<script src="home.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>

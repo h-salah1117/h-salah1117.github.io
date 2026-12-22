@@ -10,7 +10,11 @@ const css=document.createElement("style");css.textContent=`
 .rxsel{position:absolute;border:2px dashed #39d6a6;background:rgba(57,214,166,.15);pointer-events:none;border-radius:6px}
 .rxrow{display:flex;gap:8px;flex-wrap:wrap}.rxrow .btn{flex:1;min-width:120px}
 .rxta{width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;background:var(--card);color:var(--ink);direction:ltr}
-.rxhist{display:flex;justify-content:space-between;align-items:center;gap:8px}`;document.head.appendChild(css);
+.rxhist{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rxbig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:110px;border-radius:16px;border:2px dashed var(--line);font-weight:700;cursor:pointer;color:var(--ink)}
+.rxbig span{font-size:30px}.rxbig.pri{background:var(--brand2);border:0;color:#fff}
+.rxmore{margin-top:12px}.rxmore summary{cursor:pointer;font-size:13px;opacity:.7;list-style:none}
+#rxout{margin-top:14px}`;document.head.appendChild(css);
 
 /* ---------- state ---------- */
 let orig=null,bmp=null,rot=0,crop=null,enh=false;
@@ -90,8 +94,13 @@ function histHtml(){const h=LSJ.get("otc-rxhist",[]);if(!h.length)return `<div c
  <button class="btn alt" data-rx="hclr" style="width:100%;margin-top:8px;color:var(--coral)">مسح السجل</button></div>`}
 
 /* ---------- 8) tools strip + failure panel ---------- */
-window.rxToolsHtml=()=>`<div class="rxtools"><button class="btn alt" data-rx="type">✍️ اكتب الأسامي بإيدك</button><button class="btn alt" data-rx="paste">📋 الصق صورة منسوخة</button><button class="btn alt" data-rx="extpick">🤖 اقرا بتطبيق ذكاء اصطناعي</button><button class="btn alt" data-rx="hist">🕘 القراءات السابقة</button></div>
- ${window.aiProviders&&aiProviders().some(p=>p.on)?`<div class="chips" style="margin-top:8px">${aiProviders().filter(p=>p.on).map(p=>`<span class="chip" style="font-size:12px;min-height:30px">${p.bad?"❌":p.cooling?"⏳":"✅"} ${p.name}</span>`).join("")}<button class="chip" data-go="ai" style="font-size:12px;min-height:30px">➕ مفاتيح</button></div>`:`<p class="note">💡 ضيف مفتاح مجاني واحد على الأقل من <a href="#ai">✨ الذكاء الاصطناعي</a> عشان القراءة تبقى كاملة — ومن غيره هيقرا على الفون بس.</p>`}`;
+window.rxToolsHtml=()=>{const ps=window.aiProviders?aiProviders().filter(p=>p.on):[];
+ return `<div class="lgrp">طرق تانية</div><div class="lst">
+ <button class="lr" data-rx="type"><span class="ic">✍️</span><span class="t"><b>اكتب الأسامي بإيدك</b><small>حتى لو بأخطاء إملائية</small></span><span class="ch">‹</span></button>
+ <button class="lr" data-rx="extpick"><span class="ic">🤖</span><span class="t"><b>اقرا بتطبيق ذكاء اصطناعي</b><small>Gemini أو ChatGPT اللي عندك — ببلاش ومن غير حدود</small></span><span class="ch">‹</span></button>
+ <button class="lr" data-rx="paste"><span class="ic">📋</span><span class="t"><b>الصق صورة منسوخة</b><small>من الواتساب مثلًا</small></span><span class="ch">‹</span></button>
+ <button class="lr" data-rx="hist"><span class="ic">🕘</span><span class="t"><b>القراءات السابقة</b><small>آخر 15 روشتة</small></span><span class="ch">‹</span></button>
+ <button class="lr" data-go="ai"><span class="ic">🔑</span><span class="t"><b>مفاتيح الذكاء الاصطناعي</b><small>${ps.length?ps.map(p=>(p.bad?"❌":p.cooling?"⏳":"✅")+" "+p.name).join(" · "):"مفيش مفاتيح — هيقرا على الفون بس"}</small></span><span class="ch">‹</span></button></div>`};
 function failHtml(soft){return `<div class="card"><h3><i></i>${soft?"عايز قراءة أدق؟":"جرّب طريقة تانية"}</h3><div class="rxtools">
  ${orig?`<button class="btn" data-rx="retry">🔁 جرّب تاني</button><button class="btn alt" data-rx="edit">✂️ قص جزء الأدوية</button><button class="btn alt" data-rx="local">📴 اقرا على الفون</button><button class="btn alt" data-rx="ext">🤖 تطبيق ذكاء اصطناعي</button>`:""}
  <button class="btn alt" data-rx="type">✍️ اكتبها بإيدك</button><button class="btn alt" data-go="ai">🔑 ضيف مفتاح تاني</button></div></div>`}

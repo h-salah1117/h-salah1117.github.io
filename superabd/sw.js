@@ -1,5 +1,5 @@
-const C="superabd-v7";
-const CORE=["./","index.html","manifest.json","data.js","more1.js","more2.js","more3.js","more4.js","more5.js","more6.js","more7.js","more8.js","more9.js","classes.js","rxbrands.js","rxregs.js","rxstudy.js","alt.js","study.js","ext.js","gemini.js","progress.js","rxplus.js","icons/icon-192.png","icons/icon-512.png"];
+const C="superabd-v8";
+const CORE=["./","index.html","manifest.json","data.js","more1.js","more2.js","more3.js","more4.js","more5.js","more6.js","more7.js","more8.js","more9.js","classes.js","rxbrands.js","rxregs.js","rxstudy.js","alt.js","study.js","ext.js","gemini.js","progress.js","rxplus.js","home.js","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);
