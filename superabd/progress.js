@@ -48,13 +48,15 @@ function chQuiz(k){const Q=[];const others=CH.filter(x=>x.id!==k.id);const cls=k
  if(k.red&&k.red!=="—")Q.push(mcq(`في «${k.ar}» إمتى تعتبرها طوارئ؟`,k.red,others.map(x=>x.life).filter(x=>x&&x!=="—")));
  return Q.filter(Boolean).slice(0,6)}
 const QZ={};
-V.quiz=function(arg){const isCh=arg.startsWith("ch-");const id=isCh?arg.slice(3):arg;const item=isCh?CH.find(x=>x.id===id):CONDS.find(x=>x.id===id);
+function secQuiz(id){const cs=shuf(CONDS.filter(c=>c.s===id));const Q=[];for(const c of cs){const q=shuf(condQuiz(c))[0];if(q)Q.push(q);if(Q.length>=20)break}return Q}
+V.quiz=function(arg){if(arg.startsWith("sec-")){const id=arg.slice(4);const s=SECTIONS.find(x=>x.id===id);if(!s)return V.home();QZ.cur={key:"sec:"+id,qs:secQuiz(id),i:0,score:0,title:"امتحان الفصل كله — "+s.ar};return quizHtml()}
+ const isCh=arg.startsWith("ch-");const id=isCh?arg.slice(3):arg;const item=isCh?CH.find(x=>x.id===id):CONDS.find(x=>x.id===id);
  if(!item)return V.home();const qs=isCh?chQuiz(item):condQuiz(item);QZ.cur={key:(isCh?"ch:":"c:")+id,qs,i:0,score:0,title:item.ar};return quizHtml()};
 function quizHtml(){const z=QZ.cur;if(!z.qs.length)return `<button class="back" data-back>‹ رجوع</button><div class="card"><p>مفيش أسئلة كفاية للدرس ده لسه.</p></div>`;
  if(z.i>=z.qs.length){const p=pct(z.score,z.qs.length),pass=p>=60;const prev=P.quiz[z.key]||0;P.quiz[z.key]=Math.max(prev,p);if(pass)P.done[z.key]=P.done[z.key]||Date.now();save();
   if(!z.rewarded){z.rewarded=1;try{addXP(pass?15:5)}catch(_){}}
   return `<button class="back" data-back>‹ رجوع</button><div class="card qz" style="text-align:center"><div style="font-size:56px">${pass?"🎉":"💪"}</div><h3>${e(z.title)}</h3><div style="font-size:34px;font-weight:900;color:var(--pri)">${z.score}/${z.qs.length}</div>${bar(z.score,z.qs.length,"النتيجة")}
-  <p>${pass?"عدّيت الاختبار، والدرس اتعلّم عليه تم ✅":"محتاج 60% عشان تعدّي — راجع الدرس وجرّب تاني."}</p><div class="donebar"><button class="btn" data-qagain>اختبار تاني</button><button class="btn ok" data-back>رجوع للدرس</button></div></div>`}
+  <p>${pass?(z.key.startsWith("sec:")?"عدّيت امتحان الفصل 🎉":"عدّيت الاختبار، والدرس اتعلّم عليه تم ✅"):"محتاج 60% عشان تعدّي — راجع وجرّب تاني."}</p><div class="donebar"><button class="btn" data-qagain>اختبار تاني</button><button class="btn ok" data-back>رجوع</button></div></div>`}
  const q=z.qs[z.i];return `<button class="back" data-back>‹ رجوع</button><div class="h2">📝 اختبار: ${e(z.title)}</div>${bar(z.i,z.qs.length,"السؤال "+(z.i+1)+" من "+z.qs.length)}
  <div class="card qz"><h3>${e(q.q)}</h3>${q.opts.map((o,j)=>`<button class="opt" data-qopt="${j}">${e(o)}</button>`).join("")}<div id="qnext"></div></div>`}
 
