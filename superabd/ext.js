@@ -59,7 +59,7 @@ const TILES=[
  ["ddx","🧭","التشخيص التفريقي",DDX.length+" عرض: الشائع وعلامات الخطر"],
  ["fridge","❄️","أدوية التلاجة","إيه اللي يتحفظ 2-8°"],
  ["dose","🧮","جرعات الأطفال","احسب بالوزن"],
- ["ai","✨","الذكاء الاصطناعي",(window.claude?"شغال من Claude":(window.gemKey&&gemKey.get()?"Gemini شغال ✅":"فعّله ببلاش بمفتاح Gemini"))],
+ ["ai","✨","الذكاء الاصطناعي",(window.claude?"شغال من Claude + بدائل مجانية":(window.gemKey&&(gemKey.get()||groqKey.get())?"مجاني وشغال ✅":"فعّله ببلاش"))],
  ["vit","💊","الفيتامينات والمعادن",VIT.length+" فيتامين: فايدته ونقصه وبراندات"],
  ["labs","🧪","التحاليل",LABS.length+" تحليل + إمتى تحلل من الأعراض"],
  ["tips","💡","نصايح وأسئلة سريعة",(TIPS.length+QQ.length)+" كارت"]];
@@ -118,23 +118,24 @@ V.ddx=()=>`${back}<div class="h2">التشخيص التفريقي <small>الع�
 
 
 
-// AI settings (free Gemini key)
-V.ai=()=>{const k=window.gemKey?gemKey.get():"";const inClaude=!!window.claude;
+// AI settings (free keys)
+const keyBox=(id,label,val,help)=>`<label for="${id}">${label}</label><input id="${id}" type="password" autocomplete="off" placeholder="${id==="gk"?"AIza...":"gsk_..."}" value="${e(val)}"><p class="note" style="margin:4px 0 0">${help}</p>`;
+V.ai=()=>{const k=gemKey.get(),q=groqKey.get();const inClaude=!!window.claude;
  return `${back}<div class="h2">الذكاء الاصطناعي</div>
- ${inClaude?`<div class="card"><p style="margin:0">✅ انت فاتح التطبيق من Claude — قارئ الروشتة والشرح والترجمة شغالين من غير أي إعداد.</p></div>`:""}
- <div class="card calc"><h3><i></i>مفتاح Gemini المجاني</h3>
- <p style="margin:0 0 8px;line-height:1.8">برا Claude، التطبيق بيستخدم Google Gemini ببلاش (الحد المجاني بيكفي استخدام شخصي). المفتاح بيتحفظ على الفون ده بس.</p>
- <ol class="b" style="line-height:1.9"><li>افتح <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> وادخل بحساب جوجل.</li><li>دوس <b>Create API key</b> وانسخه.</li><li>الصقه هنا ودوس حفظ.</li></ol>
- <label for="gk">المفتاح</label><input id="gk" type="password" autocomplete="off" placeholder="AIza..." value="${e(k)}">
- <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="gksave" style="flex:1">حفظ وجرّب</button>${k?`<button class="btn" id="gkdel" style="background:var(--coral)">مسح</button>`:""}</div>
+ <div class="card"><h3><i></i>بيشتغل إزاي</h3><ol class="b" style="line-height:1.9">${inClaude?"<li>جوه Claude: بيستخدم Claude الأول.</li>":""}<li>Gemini المجاني: التطبيق بيلف على كل الموديلات المجانية المتاحة لمفتاحك؛ لو واحد وصل لحده بينقل للي بعده لوحده.</li><li>Groq المجاني (اختياري): بديل تاني لو Gemini كله خلص.</li><li>لو مفيش أي حاجة متاحة: بيقرا الروشتة على الفون نفسه (تقريبي) ويطابق الأسماء مع الأدوية المصرية — يعني دايمًا هيطلعلك حاجة.</li></ol></div>
+ <div class="card calc"><h3><i></i>المفاتيح (بتتحفظ على الفون ده بس)</h3>
+ ${keyBox("gk","1) مفتاح Gemini — الأساسي",k,`من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> ← Create API key`)}
+ <div style="height:10px"></div>
+ ${keyBox("qk","2) مفتاح Groq — احتياطي (اختياري)",q,`من <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> ← Create API Key (ببلاش ومن غير فيزا)`)}
+ <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="gksave" style="flex:1">حفظ وجرّب</button>${k||q?`<button class="btn" id="gkdel" style="background:var(--coral)">مسح</button>`:""}</div>
  <div id="gkres" class="res" style="margin-top:10px"></div></div>
- <div class="card rf"><h3><i style="background:var(--coral)"></i>خصوصية</h3><p style="margin:0;line-height:1.8">في النسخة المجانية جوجل ممكن تستخدم اللي بتبعته لتحسين خدماتها. غطّي اسم المريض وبياناته قبل ما تصور الروشتة، وما تبعتش حاجة سرية.</p></div>`};
+ <div class="card rf"><h3><i style="background:var(--coral)"></i>خصوصية</h3><p style="margin:0;line-height:1.8">الخدمات المجانية ممكن تستخدم اللي بتبعته لتحسين خدماتها. غطّي اسم المريض وبياناته قبل التصوير.</p></div>`};
 document.addEventListener("click",async ev=>{
- if(ev.target.id==="gksave"){const v=document.getElementById("gk").value.trim();const out=document.getElementById("gkres");if(!v){out.textContent="الصق المفتاح الأول.";return}
-  gemKey.set(v);window.reloadAI&&reloadAI();out.textContent="بجرّب...";
-  try{const s=gemSample();const j=await s.json('Return {"ok":true,"msg":"<one short Egyptian Arabic greeting>"}');out.innerHTML=`✅ شغال: ${e(j.msg||"تمام")}`;try{addXP(5,ev.target)}catch(_){}}
-  catch(er){out.innerHTML=`<span style="color:var(--coral)">${er.code==="bad_key"?"المفتاح غلط — انسخه تاني.":er.code==="rate_limited"?"المفتاح سليم بس الطلبات كتير دلوقتي، جرّب بعد دقيقة.":"ما اشتغلش: "+e(er.message||er.code)}</span>`}}
- if(ev.target.id==="gkdel"){gemKey.set("");window.reloadAI&&reloadAI();render()}});
+ if(ev.target.id==="gksave"){const g=document.getElementById("gk").value.trim(),qv=document.getElementById("qk").value.trim();const out=document.getElementById("gkres");
+  gemKey.set(g);groqKey.set(qv);await (window.reloadAI&&reloadAI());if(!g&&!qv){out.textContent="الصق مفتاح واحد على الأقل.";return}
+  out.textContent="بجرّب...";try{const s=gemSample();const j=await s.json('Return {"ok":true,"msg":"<one short Egyptian Arabic greeting>"}');out.innerHTML=`✅ شغال (${e(aiStatus.last)}): ${e(j.msg||"تمام")}`;try{addXP(5,ev.target)}catch(_){}}
+  catch(er){out.innerHTML=`<span style="color:var(--coral)">${er.code==="bad_key"?"مفتاح Gemini غلط — انسخه تاني.":er.code==="bad_groq_key"?"مفتاح Groq غلط — انسخه تاني.":er.code==="rate_limited"?"المفاتيح سليمة بس الموديلات واصلة للحد دلوقتي، جرّب بعد دقيقة.":"ما اشتغلش: "+e(er.message||er.code)}</span>`}}
+ if(ev.target.id==="gkdel"){gemKey.set("");groqKey.set("");await (window.reloadAI&&reloadAI());render()}});
 // vitamins
 const vitList=()=>filt(VIT,"vit",v=>v.join(" ")).map(v=>`<details class="acc"><summary><span>${e(v[1])}<small>${e(v[0])}</small></span></summary><div class="in">
  <div class="xkv"><h4>بيعمل إيه</h4><p>${e(v[2])}</p></div>${v[3]!=="—"?`<div class="xkv"><h4>مصادره في الأكل</h4><p>${e(v[3])}</p></div>`:""}

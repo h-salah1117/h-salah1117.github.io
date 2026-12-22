@@ -414,12 +414,12 @@ function doSearch(raw){dbQ=raw;const box=$("#dr");if(!box)return;const t=raw.tri
  $("#dl").style.display="none"}
 /* ---------- Claude-powered extras: exact MOA, translation, prescription reader ---------- */
 let SAMPLE=null,SLIM=null;
-(async()=>{try{SAMPLE=await window.claude?.use?.("sample")}catch(e){SAMPLE=null}if(!SAMPLE&&window.gemSample)SAMPLE=window.gemSample();try{if(SAMPLE)SLIM=await SAMPLE.limits()}catch(e){SLIM=null}render()})();
-window.reloadAI=()=>{SAMPLE=window.gemSample&&window.gemSample();SLIM=SAMPLE?{images:true}:null};
+(async()=>{let P=null;try{P=await window.claude?.use?.("sample")}catch(e){P=null}SAMPLE=window.wrapSample(P);try{SLIM=await SAMPLE.limits()}catch(e){SLIM={images:true}}render()})();
+window.reloadAI=async()=>{let P=null;try{P=await window.claude?.use?.("sample")}catch(e){}SAMPLE=window.wrapSample(P);SLIM={images:true}};
 const cget=k=>{try{return JSON.parse(localStorage.getItem("otc-ai-"+k)||"null")}catch(e){return null}};
 const cset=(k,v)=>{try{localStorage.setItem("otc-ai-"+k,JSON.stringify(v))}catch(e){}};
 const hash=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
-const aiErr=e=>e&&e.code==="bad_key"?"مفتاح Gemini مش شغال — راجعه من صفحة إعداد الذكاء الاصطناعي.":e&&e.code==="not_granted"?"الميزة دي محتاجة إذن، ومتاحة لما تفتح الأبلكيشن من Claude.":e&&e.code==="rate_limited"?"الطلبات كتير، جرّب بعد شوية.":"حصلت مشكلة، جرّب تاني.";
+const aiErr=e=>e&&e.code==="no_key"?"الميزة دي محتاجة مفتاح Gemini المجاني — من الرئيسية ← ✨ الذكاء الاصطناعي.":e&&e.code==="bad_groq_key"?"مفتاح Groq غلط — راجعه من صفحة الذكاء الاصطناعي.":e&&e.code==="bad_key"?"مفتاح Gemini مش شغال — راجعه من صفحة إعداد الذكاء الاصطناعي.":e&&e.code==="not_granted"?"الميزة دي محتاجة إذن، ومتاحة لما تفتح الأبلكيشن من Claude.":e&&e.code==="rate_limited"?"كل الموديلات المجانية واصلة لحدها دلوقتي — جرّب بعد دقيقة، أو ضيف مفتاح Groq المجاني كبديل من صفحة ✨ الذكاء الاصطناعي.":"حصلت مشكلة، جرّب تاني.";
 const learnLinks=name=>{const q=encodeURIComponent(name);return `<div class="card"><h3><i></i>اعرف أكتر عن <span class="en">${esc(name)}</span></h3><div class="chips">
  <a class="chip" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" href="https://www.drugs.com/search.php?searchterm=${q}">Drugs.com</a>
  <a class="chip" target="_blank" rel="noopener" style="text-decoration:none;color:inherit" href="https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=${q}">DailyMed (النشرة)</a>
@@ -541,12 +541,12 @@ Return JSON only:
 "items":[{"as_written":"exactly as written","brand_guess":"product name from the database","alternatives":["other plausible products"],"active_ingredient":"","strength":"","form":"","sig_eg":"dose, frequency and duration explained in Egyptian Arabic","purpose_eg":"why it is prescribed here","moa_eg":"one-sentence mechanism in Egyptian Arabic with English drug terms","reason_eg":"which clues (letters, strength, form, specialty) led to this reading","confidence":0.0}],
 "warnings_eg":["safety findings in Egyptian Arabic"],
 "unreadable_eg":"parts you could not read, and what to ask the doctor"}`;
- try{const j=await SAMPLE.json(deep?prompt:prompt+"\n\nFAST MODE: the search tool is not available. Do not wait for it; give your best brand_guess and 2 alternatives for each drug — the app matches them to the database.",{images:[file],modelTier:"complex",tools:deep?[tool]:[]});RX=j;out.innerHTML=rxHtml(j)}catch(e){out.innerHTML=`<div class="card rf"><p style="margin:0">${aiErr(e)}</p></div>`}clearInterval(tmr)}
+ try{const j=await SAMPLE.json(deep?prompt:prompt+"\n\nFAST MODE: the search tool is not available. Do not wait for it; give your best brand_guess and 2 alternatives for each drug — the app matches them to the database.",{images:[file],modelTier:"complex",tools:deep?[tool]:[]});RX=j;out.innerHTML=rxHtml(j)+(window.aiStatus&&aiStatus.last?`<p class="note" style="text-align:center">اتقرت بـ ${esc(aiStatus.last)} في ${Math.round((Date.now()-t0)/1000)} ثانية</p>`:"")}catch(e){out.innerHTML=`<div class="card rf"><p style="margin:0">${aiErr(e)}</p></div>`}clearInterval(tmr)}
 
 /* ---------- router ---------- */
 let prev=[];
 function render(){const h=(location.hash||"#home").slice(1);let html;
- if(h==="rx")html=rxView();else if(h.startsWith("prod-"))html=V.prod(h.slice(5));else if(h.startsWith("sec-"))html=V.sec(h.slice(4));else if(h.startsWith("cond-"))html=V.cond(h.slice(5));else if(h.startsWith("drug-"))html=V.drug(h.slice(5));
+ if(h==="rx")html=rxView();else if(h.startsWith("prod-"))html=V.prod(h.slice(5));else if(h.startsWith("sec-"))html=V.sec(h.slice(4));else if(h.startsWith("cond-"))html=V.cond(h.slice(5));else if(h.startsWith("quiz-")&&V.quiz)html=V.quiz(h.slice(5));else if(h.startsWith("drug-"))html=V.drug(h.slice(5));
  else if(h.startsWith("game-counter"))html=counter(h.slice(13));else if(h.startsWith("game-")){html=({match,moa,use,cause,redflag}[h.slice(5)]||(()=>V.games()))()}
  else html=(V[h]||V.home)();
  app.innerHTML=html;app.classList.remove("view");void app.offsetWidth;app.classList.add("view");
@@ -580,6 +580,7 @@ window.V=V;window.render=render;window.addXP=addXP;
 }
 </script>
 <script src="ext.js"></script>
+<script src="progress.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>
